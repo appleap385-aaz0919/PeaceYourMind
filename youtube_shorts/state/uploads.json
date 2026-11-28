@@ -802,9 +802,11 @@
     "date_kst": "2026-11-29",
     "slot": "am",
     "release_key": "2026-11-29",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "295f2e6543e948808b88f102bf6f15b8",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "1V3reFMm-EY",
+    "privacy": "private",
     "publish_at": "2026-11-29T08:01:58.267563+09:00"
   }
 }
