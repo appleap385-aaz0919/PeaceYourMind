@@ -825,7 +825,7 @@
     "privacy": "private",
     "publish_at": "2026-11-30T08:16:29.637577+09:00",
     "success_email": {
-      "status": "attempted",
+      "status": "sent",
       "run_url": "https://github.com/appleap385-aaz0919/PeaceYourMind/actions/runs/46319573368",
       "at": "2026-11-30T07:46:37.224834+09:00"
     }
