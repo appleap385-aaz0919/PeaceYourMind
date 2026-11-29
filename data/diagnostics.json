@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-29T02:29:11Z",
-  "untagged_ratio": 0.597,
+  "version": "2026-11-29T18:06:50Z",
+  "untagged_ratio": 0.599,
   "unknown_ratio": 0.006,
   "unknown_kept": 11,
   "tabs_over_cap": [],
@@ -33,7 +33,7 @@
   "allowlist_size": 22,
   "theme_pool": {
     "peace": 41,
-    "trust": 29,
+    "trust": 30,
     "courage": 8,
     "self_control": 0,
     "justice": 5,
@@ -47,13 +47,13 @@
     "renewal": 20,
     "rest": 16,
     "strength": 6,
-    "gratitude": 100,
-    "joy_praise": 47,
+    "gratitude": 101,
+    "joy_praise": 48,
     "new_thing": 5,
-    "quiet_worship": 257,
+    "quiet_worship": 256,
     "creation": 12,
-    "daily_word": 173,
-    "bible_story": 17,
+    "daily_word": 169,
+    "bible_story": 18,
     "hope": 50
   },
   "theme_picked": {
@@ -78,7 +78,7 @@
     "quiet_worship": 20,
     "creation": 12,
     "daily_word": 16,
-    "bible_story": 17,
+    "bible_story": 18,
     "hope": 20
   }
 }
