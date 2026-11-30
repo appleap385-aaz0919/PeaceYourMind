@@ -19,6 +19,9 @@ from reliability import atomic_json
 POOL_NAME = "candidate-pool.json"
 POOL_MAX_AGE_DAYS = 21
 POOL_OFFER_LIMIT = 6
+# A pool entry offered to three different releases without being drafted is retired,
+# so an entry the model keeps ignoring is not re-offered for the whole 21 days.
+POOL_MAX_OFFERS = 3
 QUALITY_AXES = ("problem_relevance", "practical_payoff", "surprise", "watch_worthiness")
 # reuse: a new job for an existing or discarded item; technique includes food preparation;
 # decision: a verified fact that changes a choice.
@@ -199,6 +202,8 @@ def merge_draft_candidates(root: Path, release: str, draft: dict, now: datetime)
             "status": new_status, "reason": str(item.get("reason", ""))[:400],
             "release": release, "updated_at_kst": now.isoformat(),
             "created_at_kst": entry.get("created_at_kst", now.isoformat()),
+            # Re-listing an entry must not reset its retirement counters.
+            "offered_to": entry.get("offered_to", []), "unfinished": entry.get("unfinished", 0),
         }
     _save_pool(root, pool)
     return selected
@@ -231,16 +236,24 @@ def offered_candidates(root: Path, now: datetime) -> list[dict[str, Any]]:
             created = datetime.fromisoformat(entry["created_at_kst"])
         except (KeyError, ValueError):
             continue
-        if created >= cutoff:
+        if created >= cutoff and len(entry.get("offered_to", [])) < POOL_MAX_OFFERS:
             offered.append(entry)
     offered.sort(key=lambda entry: entry.get("updated_at_kst", ""), reverse=True)
     return offered[:POOL_OFFER_LIMIT]
 
 
-def format_pool(root: Path, now: datetime) -> str:
+def format_pool(root: Path, now: datetime, release: str | None = None) -> str:
     offered = offered_candidates(root, now)
     if not offered:
         return ""
+    if release:
+        # Count distinct releases only, so retries of the same release do not use up an entry.
+        pool = load_pool(root)
+        for entry in offered:
+            stored = pool.get(_key(entry["topic"]))
+            if stored is not None and release not in stored.setdefault("offered_to", []):
+                stored["offered_to"].append(release)
+        _save_pool(root, pool)
     lines = [
         f"- {entry['topic']} | field: {entry.get('field', '')} | format: {entry.get('format') or 'unrecorded'} | "
         f"action: {entry.get('action', '')[:120]} | "

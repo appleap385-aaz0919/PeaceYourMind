@@ -276,7 +276,11 @@ def reconcile_report(day: date, root: Path, slot: str = "am") -> dict[str, Any] 
 
 def retry_report(day: date, request: dict, error: BaseException, root: Path, *, preflight: bool = False) -> dict:
     slot = request.get("slot", "am")
-    attempt = int(request.get("preflight_attempt" if preflight else "attempt", 1))
+    # A failure before the attempt counter is incremented must still count; a stored 0 would
+    # otherwise keep retrying every 20 seconds until the cutoff without reaching the limit.
+    attempt = max(1, int(request.get("preflight_attempt" if preflight else "attempt", 1)))
+    if not preflight and int(request.get("attempt", 0)) < attempt:
+        request["attempt"] = attempt
     maximum = MAX_PREFLIGHT_ATTEMPTS if preflight else MAX_ATTEMPTS
     delay = min(60 * (3 ** (attempt - 1)), 30 * 60)
     next_attempt = now_kst() + timedelta(seconds=delay)
@@ -803,7 +807,7 @@ def add_topic_memory(prompts: dict[str, str], root: Path, day_dir: Path, now: da
     balance = format_balance(root, day_dir)
     for name in ("main_draft", "review"):
         prompts[name] += balance
-    pool = format_pool(root, now)
+    pool = format_pool(root, now, day_dir.name)
     if pool:
         prompts["main_draft"] += pool
 
@@ -1872,7 +1876,9 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         if reconciled and reconciled.get("status") == "scheduled":
             return reconciled
         if is_transient(exc):
-            return retry_report(day, request, exc, root)
+            report = retry_report(day, request, exc, root)
+            atomic_json(request_file, request)  # keep the counted attempt across watcher restarts
+            return report
         return write_report(day, "failed", "workflow", f"{type(exc).__name__}: {exc}", root=root, slot=slot)
 
 

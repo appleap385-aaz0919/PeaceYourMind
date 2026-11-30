@@ -138,6 +138,36 @@ class TopicMemoryTests(unittest.TestCase):
             self.assertEqual(memory.offered_candidates(root, NOW + timedelta(days=30)), [])
 
 
+class LoopBoundTests(unittest.TestCase):
+    def test_retry_before_the_attempt_counter_still_counts_toward_the_limit(self):
+        """A transient error raised before attempt += 1 used to retry every 20 seconds until the cutoff."""
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, "now_kst", return_value=NOW), \
+             patch.object(m, "send_result_email", return_value=None):
+            root = Path(tmp)
+            request = {"date": "2026-11-30", "slot": "pm", "attempt": 0}
+            report = m.retry_report(date(2026, 11, 30), request, RetryableError("timed out"), root)
+            self.assertEqual(report["status"], "retry_pending")
+            self.assertEqual(request["attempt"], 1)
+            self.assertGreaterEqual(datetime.fromisoformat(report["next_attempt_at_kst"]) - NOW, timedelta(seconds=60))
+            request["attempt"] = m.MAX_ATTEMPTS
+            self.assertEqual(m.retry_report(date(2026, 11, 30), request, RetryableError("timed out"), root)["status"],
+                             "failed")
+
+    def test_pool_entry_is_retired_after_three_releases_ignore_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scores = {"problem_relevance": 4, "practical_payoff": 4, "surprise": 4, "watch_worthiness": 4}
+            memory.merge_draft_candidates(root, "r0", {"candidate_pool": [
+                {"topic": "테니스공 바닥 자국", "status": "eligible", "scores": scores}]}, NOW)
+            for release in ("r1", "r1", "r2"):
+                self.assertIn("테니스공 바닥 자국", memory.format_pool(root, NOW, release))
+            # Re-listing it as eligible keeps the count; the third distinct release is the last offer.
+            memory.merge_draft_candidates(root, "r2", {"candidate_pool": [
+                {"topic": "테니스공 바닥 자국", "status": "eligible", "scores": scores}]}, NOW)
+            self.assertIn("테니스공 바닥 자국", memory.format_pool(root, NOW, "r3"))
+            self.assertEqual(memory.format_pool(root, NOW, "r4"), "")
+
+
 class FormatBalanceTests(unittest.TestCase):
     def upload(self, root, key, when, title, fmt=None):
         folder = root / "work/daily" / key
