@@ -54,7 +54,7 @@
 
 대본에는 흔히 하는 방법과 그보다 나은 구체적 판단, 그 차이가 중요한 이유를 기록합니다. 주제의 실용성과 새로움은 모델의 점수만으로 인정하지 않습니다. 후보별로 서로 다른 사람이나 출처에서 반복된 실제 질문·불편을 두 건 이상 링크와 함께 제시하고, 이는 수요 신호로만 취급합니다. 사실 근거는 별도로 확인합니다. 핵심 답이 '제품 라벨/설명서를 읽고 그대로 하세요'인 주제는 탈락시킵니다. 라벨은 더 큰 진단에서 한 분기일 수 있지만 핵심 통찰이 될 수 없습니다. 평범한 보관·정리·청소 조언도 시청자의 결정을 바꾸고 구체적인 시간·비용·실패를 줄인다는 근거가 없다면 채택하지 않습니다.
 
-주제 선정 전에 식품·의류·청소·집안 관리 등 서로 다른 분야의 후보를 비교합니다. 최근 식품 영상이 세 편 이상 연속되면 근거와 실용성이 동등한 비식품 후보를 우선합니다. 약한 팁을 채우기 위한 분야별 할당량은 두지 않습니다. 생성된 그림의 가로 구분선 위치를 감지해 장면을 분할하고, 다른 장면이 섞이면 최종 검수에서 거릅니다.
+수동 제작과 오전·오후 예약 제작 모두 요리·식재료 손질·식품 보관·디지털 기기와 실용 소프트웨어 사용·여행·이동·야외 활동·의류·수선·재활용·청소·집안 관리를 소재 범위로 삼습니다. 선정 전에 서로 다른 세 분야 이상의 후보를 비교하고, 그중 하나 이상은 의류·청소·집안 관리 밖에서 찾습니다. 작성자는 후보별 실제 행동·구체적인 실익·채택 또는 반려 근거를 기록하고, 독립 검수자는 같은 범위와 비교 내용을 확인합니다. 분야 자체보다 실제로 줄어드는 시간·비용·수고·낭비·실패를 기준으로 선택하며, 기기·소프트웨어 팁은 지원 버전·사용 가능 여부·비용 조건과 정확한 시연 가능성도 확인합니다. 최근 식품 영상이 세 편 이상 연속되면 근거와 실용성이 동등한 비식품 후보를 우선합니다. 약한 팁을 채우기 위한 발행 분야별 할당량은 두지 않습니다. 생성된 그림의 가로 구분선 위치를 감지해 장면을 분할하고, 다른 장면이 섞이면 최종 검수에서 거릅니다.
 
 연속된 설명인 `spoken_script`를 먼저 쓰고, 의미와 행동 단위에 맞춰 장면을 나눕니다. 장면 수는 네 개로 고정하지 않으며 전체 영상은 틱톡 공용 업로드를 고려해 65~90초입니다. 결과를 재현하는 데 필요한 시연과 설명으로 길이를 채우며, 준비 동작이나 말 반복으로 늘리지 않습니다. 그림 생성 전에 실제 TTS 음성 길이를 측정하고 범위를 벗어나면 대본을 보정·재검수합니다. 장면별 `visual_action`에는 대상·상태·행동을 명시합니다. 검수자는 처음 보는 시청자의 입장에서 내용을 다시 설명하고, 모든 장면 사이의 실제 연결 문구를 근거로 검사합니다. 중요한 조건을 설명란으로만 넘기지 않습니다.
 
@@ -111,3 +111,7 @@ python codex_mailbox.py render-plan --plan-file work/research/selected-plan.json
 ```
 
 작업을 재개할 때는 `--output-dir work/samples/기존-샘플-폴더`로 같은 입력에 한해 이어갑니다. 오전·오후 예약은 소재 조사 뒤 이 명령과 동일한 `produce_reviewed_video`에 초안을 전달하며, 통과한 영상만 기존 07:00·19:00 공개 시각으로 예약합니다. 수동 소재 선택에 사용자가 참여하는 차이는 남으므로, 자동 제작의 실제 통과율은 이후 회차에서 확인해야 합니다.
+
+### Codex account for scheduled runs
+
+Set `codex_home` in the ignored local file `state/codex-account.local.json` to the directory containing the selected ChatGPT authentication. Login checks and all production/review Codex subprocesses use this directory. Credentials are not copied; global environment variables and PIM settings are unchanged. A missing configured auth file stops execution instead of falling back to another account. The running watcher records its selected directory in `state/watcher-version.json` as `codex_home`. This pins the selected account directory; switching accounts in Orca does not automatically change the scheduled account.

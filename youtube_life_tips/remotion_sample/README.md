@@ -36,3 +36,18 @@ python -X utf8 review_sample.py --tshirt
 원본·완성 MP4·검수 자료는 `../work/samples/2026-11-10-tshirt-bag/`에 저장합니다. 새 영상 편집 시 `public/generated/tshirt/`의 실제 12개 장면과 내레이션을 먼저 대조합니다. 원본 `storyboard.png`의 7번 칸은 수정 전이며, 최종 7번 장면은 위 public 폴더와 `imagegen-receipt.json`을 기준으로 확인합니다. 재생성·부분 수정은 업스트림 ImageGen 지침과 기존 호출 기록을 따릅니다.
 
 브라우저 자동 열기는 사용하지 않습니다. 미리보기 서버를 필요에 따라 실행한 경우에도 작업 종료 시 자신이 시작한 세션을 확인해 종료하며 다른 프로젝트 서버는 종료하지 않습니다.
+# Photo demonstration sample (2026-11-30)
+
+The `PhotoDemonstration` composition uses original AI-photorealistic work photos and caption pages timed to Edge TTS word boundaries. Duplicate enlarged insets have been removed at the user's request. Optional phone screens are explicitly labeled illustrative reconstructions. It uses the existing project-local Remotion runtime. It starts no Studio preview server and has no upload step.
+
+```powershell
+py -3 youtube_life_tips/setup_media_tools.py
+py -3 -X utf8 youtube_life_tips/remotion_sample/prepare_demonstration.py --out youtube_life_tips/work/samples/2026-11-30-duvet-roll --storyboard <original-storyboard.png>
+Set-Location youtube_life_tips/remotion_sample
+node render_demonstration.mjs ../work/samples/2026-11-30-duvet-roll
+py -3 -X utf8 finalize_demonstration.py ../work/samples/2026-11-30-duvet-roll
+```
+
+Keep `plan.json`, `caption-groups.json`, approved narration, reference evidence and generated assets together under the sample directory. Caption groups must reproduce the approved narration exactly; a mismatch stops preparation. Whisper transcripts are separate audit evidence and never replace approved caption wording automatically. `finalize_demonstration.py` measures and normalizes audio, decodes the complete exported MP4, and samples every caption page for visual review. The sample's independent review must follow before publication. This experiment does not replace the scheduled renderer.
+
+Latest completed sample and continuation details: [2026-11-30 handoff](../SESSION_2026-11-30.md). Use `node render_demonstration.mjs <sample-directory> --stills` for preflight frames without starting a preview server. `outputStem`, voice rate and optional reconstructed phone screens are supplied by the sample plan. Generated assets and review evidence remain local.

@@ -1,0 +1,29 @@
+[
+  {
+    "name": "yt-dlp",
+    "repository": "TerminalSkills/skills",
+    "commit": "42289059901710441bfa8081c08c3a9f36b93f9c",
+    "path": "skills/yt-dlp",
+    "upstream_sha256": "ff8790e2ba3f11728f685467260e3c651d7660b41deb773868bb176ac7200bb6",
+    "installed_sha256": "45c3569516c8e145fc9438c9ef7cb425225cba1e6f6fa42eb810e5ef3f972ce2",
+    "local_overrides": true
+  },
+  {
+    "name": "whisper",
+    "repository": "TerminalSkills/skills",
+    "commit": "42289059901710441bfa8081c08c3a9f36b93f9c",
+    "path": "skills/whisper",
+    "upstream_sha256": "764076b5fd7523e4ee81cbd9ce85012d74132918c8073640c5787a579fbf1633",
+    "installed_sha256": "29a5383c4ce6579bdad60a578ea7bb460e2b11af2a121fdd2483a272b666ef85",
+    "local_overrides": true
+  },
+  {
+    "name": "ffmpeg",
+    "repository": "TerminalSkills/skills",
+    "commit": "42289059901710441bfa8081c08c3a9f36b93f9c",
+    "path": "skills/ffmpeg",
+    "upstream_sha256": "52ba3aeded5a9c5e1eae682246164d4439fdfe51c1568e46f64c93bbcc21cfd2",
+    "installed_sha256": "eebcc45416e6e58b575d3ef0f97c78816168a6e03410c270c65c8fb79691d73c",
+    "local_overrides": true
+  }
+]
