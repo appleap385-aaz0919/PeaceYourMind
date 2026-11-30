@@ -171,14 +171,15 @@ class ReleaseSlotTests(unittest.TestCase):
                                   "orientation_and_contact": "hold", "after_state": "after", "continuity": "next",
                                   "critical_checks": ["actual result"], "incidental_details": []} for i in range(1, 5)]}
                     self.assertNotIn("Choose a DIFFERENT topic", prompt)
-                elif name == "developer-image":
+                elif name == "developer-image-1":
                     self.assertIn("scene-direction.json", prompt)
-                    Image.new("RGB", (1086, 1448), "red" if run_dir.name.endswith("-pm") else "purple" if run_dir.name.endswith("-manual") else "blue").save(daily / "storyboard.png")
+                    self.assertIn("SHEET TASK: sheet 1 of 1", prompt)
+                    Image.new("RGB", (1086, 1448), "red" if run_dir.name.endswith("-pm") else "purple" if run_dir.name.endswith("-manual") else "blue").save(daily / "storyboard-1.png")
                     result = {"status": "ok", "built_in_imagegen_called": True}
                     if run_dir.name.endswith("-pm"):
                         result.update(status="failed", failure_reason="The saved panel shows a protrusion instead of a groove.")
-                elif name == "developer-visual-repair-1":
-                    Image.new("RGB", (1086, 1448), "green").save(daily / "storyboard-visual-repair-1.png")
+                elif name == "developer-visual-repair-1-s1":
+                    Image.new("RGB", (1086, 1448), "green").save(daily / "storyboard-1-visual-repair-1.png")
                     result = {"status": "failed", "built_in_imagegen_edit_called": True,
                               "failure_reason": "Saved edit needs independent confirmation of the corrected panel."}
                 elif name in {"main-audit", "main-audit-repair-1"}:
@@ -232,7 +233,7 @@ class ReleaseSlotTests(unittest.TestCase):
                                           f"life-tip-{DAY}-{slot}.mp4").read_bytes(), slot.encode())
                         self.assertEqual(m.process_request(request, root)["url"], slot)
             self.assertEqual(mail.call_count, 3)
-            self.assertTrue((root / "work/daily/2026-10-26-pm/repairs/before-visual-1/storyboard.png").exists())
+            self.assertTrue((root / "work/daily/2026-10-26-pm/repairs/before-visual-1/storyboard-1.png").exists())
             self.assertTrue((root / "work/mailbox/runs/2026-10-26-pm/main-audit-repair-1.json").exists())
             receipt = json.loads((root / "work/mailbox/runs/2026-10-26-pm/imagegen-receipt.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["status"], "failed")

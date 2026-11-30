@@ -39,6 +39,8 @@
 검토한 공식 자료: [Remotion Agent Skills](https://www.remotion.dev/docs/ai/skills), [Remotion 스킬 원본](https://github.com/remotion-dev/skills/tree/1af7e69a2a613437d46095924057970a6a7df40d), [HyperFrames 원본과 실행 안내](https://github.com/heygen-com/hyperframes/tree/651de1d948b0f619001e3705cba98fa415baf0dd).
 
 
+2026-11-30 점검 결과, 예약 제작은 여전히 `render_daily.py`(PIL 정지 화면 + FFmpeg)로 렌더하며 Remotion에 연결되지 않았습니다. 이번에는 예약 렌더러 교체 대신 같은 렌더러에 큰 세로 사진 배치, 느린 확대, Edge TTS 단어 시각 자막, 음량 정규화를 넣었습니다. Remotion `PhotoDemonstration` 연결은 11-30 샘플에 대한 사용자 평가 뒤 위 2항의 어댑터·검수 호환 확인과 함께 별도로 진행합니다.
+
 ## 사용자 요청 후 제작한 로컬 샘플
 
 2026-11-10 후속 요청에 따라 `remotion_sample/`에 Remotion 4.0.542 런타임을 설치하고 나무 서랍 설명 영상 한 편을 제작했습니다. 84.8초·720×1280·15fps이며 실제 MP4의 20개 추출 화면과 전체 디코딩을 확인했습니다. 렌더 시간과 스레드 제한은 `work/samples/2026-11-10-remotion/render-receipt.json`, 검토 결과는 같은 폴더의 `review.json`에 기록했습니다. YouTube 업로드·예약 제작기 교체는 하지 않았고 HyperFrames 런타임도 설치하지 않았습니다. 실행 방법은 [샘플 README](remotion_sample/README.md)를 확인합니다.

@@ -6,8 +6,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw
-from editorial import demo_storyboard_grid, validate_script, validate_comprehension
-from render_daily import checked_text_lines, fitted_text, fonts, load_panels, overlay_for_scene, validate_layout
+from editorial import demo_storyboard_grid, normalize_storyboard_grid, validate_script, validate_comprehension
+from render_daily import (PHOTO_HEIGHT, PHOTO_TOP, checked_text_lines, fitted_text, fonts, load_panels,
+                          overlay_for_scene, place_photo, scene_layers, scene_panels, subtitle_pages,
+                          validate_layout, word_starts)
 import codex_mailbox as mailbox
 from reliability import atomic_json
 from video_limits import validate_duration
@@ -94,28 +96,53 @@ class EditorialTests(unittest.TestCase):
 
     def test_twelve_photo_scenes_keep_their_own_panel_and_full_action_area(self):
         grid = demo_storyboard_grid(12)
-        self.assertEqual(grid, {"columns": 3, "rows": 4})
+        self.assertEqual(grid, {"columns": 2, "rows": 2, "sheets": 3})
         plan = {"hook": "헌 티셔츠가 가방으로", "storyboard_grid": grid,
-                "scenes": [{"heading": "앞뒤 조각을 묶어요", "caption": "같은 위치의 앞뒤 조각을 묶어요"}
-                           for _ in range(12)]}
+                "scenes": [{"heading": "앞뒤 조각을 묶어요", "caption": "같은 위치의 앞뒤 조각을 묶어요",
+                            "narration": "같은 위치의 앞뒤 조각을 묶어요."} for _ in range(12)]}
         validate_layout(plan)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "storyboard.png"
-            board = Image.new("RGB", (1086, 1448), "white")
-            draw = ImageDraw.Draw(board)
             colors = [(40 + i * 12, 70, 120) for i in range(12)]
-            for i, color in enumerate(colors):
-                row, column = divmod(i, 3)
-                draw.rectangle((column * 362 + 6, row * 362 + 6,
-                                (column + 1) * 362 - 7, (row + 1) * 362 - 7), fill=color)
-            board.save(path)
-            panels = load_panels(path, **grid)
+            for sheet in range(3):
+                board = Image.new("RGB", (1086, 1448), "white")
+                draw = ImageDraw.Draw(board)
+                for cell in range(4):
+                    row, column = divmod(cell, 2)
+                    draw.rectangle((column * 543 + 6, row * 724 + 6,
+                                    (column + 1) * 543 - 7, (row + 1) * 724 - 7), fill=colors[sheet * 4 + cell])
+                board.save(Path(tmp) / f"storyboard-{sheet + 1}.png")
+            panels = scene_panels(Path(tmp), plan)
             self.assertEqual(len(panels), 12)
             for i, panel in enumerate(panels):
-                self.assertEqual(panel.getpixel((360, 614)), colors[i])
-                frame = overlay_for_scene(panel, "첫 번째 줄\n두 번째 줄\n세 번째 줄\n네 번째 줄", "제목", i,
-                                          *fonts(), 12, "앞뒤 조각을 묶어요")
-                self.assertIsNone(ImageChops.difference(panel, frame).crop((24, 278, 696, 950)).getbbox())
+                canvas, photo, offset = scene_layers(panel)
+                # A portrait cell fills the whole 780px photo box height instead of a 448px landscape strip.
+                self.assertEqual(photo.height, PHOTO_HEIGHT)
+                scene = place_photo(canvas, photo, offset)
+                self.assertEqual(scene.getpixel((360, PHOTO_TOP + PHOTO_HEIGHT // 2)), colors[i])
+                frame = overlay_for_scene(scene, "첫 번째 줄\n두 번째 줄", "제목", i, *fonts(), 12, "앞뒤 조각을 묶어요")
+                box = (0, PHOTO_TOP, 720, PHOTO_TOP + PHOTO_HEIGHT)
+                self.assertIsNone(ImageChops.difference(scene, frame).crop(box).getbbox())
+
+    def test_subtitles_reproduce_the_narration_and_follow_word_timings(self):
+        narration = "먼저 뚜껑의 접착면을 닦아요. 그다음 봉지 입구를 걸고 뚜껑을 닫으면 냄새가 덜 새요."
+        words = [{"text": token.strip(".,"), "start": 0.4 * i, "end": 0.4 * i + 0.3}
+                 for i, token in enumerate(narration.split())]
+        draw = ImageDraw.Draw(Image.new("RGB", (720, 1280)))
+        _, subtitle_font, _ = fonts()
+        pages = subtitle_pages(narration, words, 6.0, draw, subtitle_font)
+        self.assertEqual(" ".join(page["text"] for page in pages), narration)
+        self.assertGreaterEqual(len(pages), 2)
+        self.assertEqual(pages[0]["start"], 0.0)
+        # The second sentence starts its own page at the voice time of its first word.
+        second = narration.split().index("그다음")
+        self.assertEqual(pages[1]["start"], round(0.4 * second, 3))
+        self.assertEqual(pages[-1]["end"], 6.0)
+        for page in pages:
+            self.assertLessEqual(len(checked_text_lines(draw, page["text"], subtitle_font, 632, 2, "subtitle")), 2)
+        # Without boundary data the timing falls back to text length, never to a missing page.
+        fallback = word_starts(narration.split(), None, 6.0)
+        self.assertEqual(fallback[0], 0.0)
+        self.assertTrue(all(a <= b for a, b in zip(fallback, fallback[1:])))
 
     def test_shifted_storyboard_row_divider_does_not_leak_next_scene(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -206,7 +233,9 @@ class EditorialTests(unittest.TestCase):
             prompts = {"review": str(root / "draft.json"), "main_approve": "repair"}
             with patch.object(mailbox, "call_codex", side_effect=stage):
                 result = mailbox.refine_editorial_plan(plan, date(2026, 10, 26), root, root, prompts, None)
-                self.assertEqual(result, fixed)
+                # The runner owns the mechanical storyboard grid derived from the scene count.
+                self.assertEqual(result, normalize_storyboard_grid(fixed))
+                self.assertEqual(result["storyboard_grid"], {"columns": 2, "rows": 2, "sheets": 1})
                 self.assertEqual(stages, ["main-refine-1", "final-review-1"])
                 mailbox.refine_editorial_plan(fixed, date(2026, 10, 26), root, root, prompts, None)
                 self.assertEqual(len(stages), 2)
@@ -248,7 +277,7 @@ class EditorialTests(unittest.TestCase):
                 result = mailbox.refine_editorial_plan(plan, day, root, root,
                                                        {"review": "draft.json", "main_approve": "repair"},
                                                        None, check_duration=True)
-            self.assertEqual(result, revised)
+            self.assertEqual(result, normalize_storyboard_grid(revised))
             self.assertEqual(measure.call_count, 2)
             self.assertEqual(codex.call_count, 2)
 

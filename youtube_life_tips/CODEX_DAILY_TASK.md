@@ -10,7 +10,7 @@ This workflow is launched by the project's Windows Task Scheduler mailbox. It is
 
 Enqueue the morning request at 03:00 Asia/Seoul for 07:00 release, and a separate evening request at 15:00 for 19:00 release. The upload cutoffs are 06:30 and 18:30. Each release has at most three attempts with 1-minute then 3-minute waits; successful stages and validated renders are reused. Missed starts and validation failures skip only that release without catch-up. An uncertain ImageGen attempt must never be repeated for the same release. Morning keys keep the legacy `YYYY-MM-DD` name; evening keys are `YYYY-MM-DD-pm`. Use the release key for daily folders, runs, requests, and reports.
 
-Work only inside `youtube_life_tips`. Do not read or use the parent Peace in Mind project, its credentials, assets, or channel. Do not use Gemini, paid APIs, downloaded media, or prior/sample visuals. Use the built-in `$imagegen` exactly once per release for one new storyboard with a panel per scene. If ImageGen is unavailable, fails, reaches a limit, or cannot save into the release folder, skip that release.
+Work only inside `youtube_life_tips`. Do not read or use the parent Peace in Mind project, its credentials, assets, or channel. Do not use Gemini, paid APIs, downloaded media, or prior/sample visuals. Use the built-in `$imagegen` once per storyboard sheet: each sheet is a portrait 3:4 canvas holding four 3:4 scene photos in a 2x2 grid, so a candidate needs ceil(scene_count/4) sheets (usually two). If ImageGen is unavailable, fails, reaches a limit, or cannot save into the release folder, skip that release.
 
 ## Research selection rule
 
@@ -26,7 +26,7 @@ Evidence must support the editorial score. A 4+ problem-relevance score can use 
 
 ## Content-level repetition check
 
-Before drafting, compare the idea with `work/sample/metadata.json`, `work/previews/*/content.json`, and previous `work/daily/*/content.json` records, including the other release on the same date. Exclude only the current release's own content from comparison. Avoid repeating the same actionable recommendation, central factual claim, solution steps, or distinctive hook. Repeating a broad subject, appliance, room, or category is acceptable when the practical advice and editorial angle are meaningfully different.
+Before drafting, compare the idea with the HISTORY INDEX the runner appends to the prompt: uploaded releases (including the other release on the same date once uploaded), samples and previews the user has seen, and the user's recorded rejections. Automatic research drafts and rejected candidates that never reached the user are not history. Open a listed release's content.json only for a close match. Avoid repeating the same actionable recommendation, central factual claim, solution steps, or distinctive hook. Repeating a broad subject, appliance, room, or category is acceptable when the practical advice and editorial angle are meaningfully different.
 
 ## Viewer value and narration flow
 
@@ -49,7 +49,7 @@ Use the same result-first editorial standard for manual samples and scheduled vi
 1. Main researches the seasonal-first topic and writes `draft.json` with a continuous spoken_script split into as many original Korean narration/caption scenes as needed, viewer value, and at least two HTTPS sources.
 2. Reviewer independently verifies the cited claims, safety, usefulness, narration flow, content-level originality, and season selection. Editorial issues receive up to two revisions with independent re-review before ImageGen; unresolved factual or safety issues mean skip.
 3. Main incorporates review findings and writes `approved.json`. The plan must record the date, season, `topic_strategy`, fallback reason when relevant, title, description, scenes, and sources. Keep source titles and URLs in internal source records only; the public YouTube description is a concise viewer summary without references, citations, or source URLs.
-4. Developer makes exactly one new ImageGen storyboard and saves `work/daily/RELEASE-KEY/storyboard.png`. Reused or duplicate art is rejected.
+4. Developer makes one new ImageGen sheet per stage (`developer-image-N`) and saves `work/daily/RELEASE-KEY/storyboard-N.png`; sheets after the first receive sheet 1 as a continuity reference. Reused or duplicate art, including a repeated sheet, is rejected.
 5. The local renderer creates and checks a 720x1280, 15fps video with Korean Edge TTS and one FFmpeg thread.
 6. Main audits the generated storyboard, final content, metadata, duration, dimensions, audio, sources, and season decision. Only a complete approval permits upload. For automatic and manually rendered videos, complete the TikTok handoff in the project README using `codex_mailbox.save_tiktok_copy(video_path, day, slot)` and confirm the dated MP4 exists before reporting completion.
 7. `upload_daily.py --date YYYY-MM-DD --slot am|pm` verifies the channel and schedules the private upload for 07:00 or 19:00. The renderer accepts the same slot argument.
@@ -68,4 +68,4 @@ Transient preflight failures have a separate six-attempt budget with backoff cap
 
 ## Targeted visual repair
 
-When an approved script fails final review because a panel misrepresents its action, preserve the script, voice and unaffected panels. Permit at most two built-in ImageGen edits of the current storyboard, one invocation per separately recorded attempt. An uncertain edit is never repeated. Re-render and independently audit the actual edited video after each edit. Lower density or viewer-pull scores caused by the same picture defect may be repaired this way; facts, sources, originality, narration and all sixteen final checks still have to pass. Do not discard a useful approved topic before these bounded repairs. Preserve the original image and review under `repairs/`.
+When an approved script fails final review because a panel misrepresents its action, preserve the script, voice and unaffected panels. Permit at most two repair rounds. Each round edits only the sheets that hold the audit's `failed_scenes`, one built-in ImageGen edit per sheet and per separately recorded attempt. An uncertain edit is never repeated. Re-render and independently audit the actual edited video after each edit. Lower density or viewer-pull scores caused by the same picture defect may be repaired this way; facts, sources, originality, narration and all sixteen final checks still have to pass. Do not discard a useful approved topic before these bounded repairs. Preserve the original image and review under `repairs/`.

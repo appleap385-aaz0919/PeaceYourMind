@@ -8,7 +8,13 @@ from reliability import atomic_json
 
 MAX_RELEASE_MINUTES = 60
 MAX_CODEX_CALLS = 28
-MAX_IMAGE_CALLS = 5
+# Two or three portrait sheets per candidate plus bounded targeted edits.
+MAX_IMAGE_CALLS = 8
+
+
+def is_image_stage(stage):
+    return (stage == "developer-image" or stage.startswith("developer-image-")
+            or stage.startswith("developer-visual-repair-"))
 
 
 class ImprovementLimitReached(RuntimeError):
@@ -42,7 +48,7 @@ def reserve_call(run_dir, stage, now, cutoff):
     deadline = release_deadline(run_dir, now, cutoff)
     path = budget_path(run_dir)
     state = json.loads(path.read_text(encoding="utf-8"))
-    image = stage == "developer-image" or stage.startswith("developer-visual-repair-")
+    image = is_image_stage(stage)
     if state["codex_calls"] >= MAX_CODEX_CALLS:
         raise ImprovementLimitReached("release Codex call budget exhausted")
     if image and state["image_calls"] >= MAX_IMAGE_CALLS:

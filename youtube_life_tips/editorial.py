@@ -6,12 +6,36 @@ from pathlib import Path
 
 
 STORYBOARD_MIN_ASPECT = 1.25
+PANELS_PER_SHEET = 4
+MIN_SCENES = 2
+MAX_SCENES = 12
 
 
 def demo_storyboard_grid(scene_count: int) -> dict[str, int]:
-    """Keep hand-action photos near square without fixing the scene count."""
-    columns = 2 if scene_count <= 8 else 3
-    return {"columns": columns, "rows": math.ceil(scene_count / columns)}
+    """Generate portrait 2x2 sheets so every scene photo keeps a 3:4 portrait shape.
+
+    One 3:4 ImageGen canvas split into 2x2 cells gives each scene a portrait cell of
+    roughly 543x724 pixels. The previous single 2x4 storyboard gave landscape cells of
+    about 543x362 that filled only a third of the vertical frame.
+    """
+    return {"columns": 2, "rows": 2, "sheets": math.ceil(scene_count / PANELS_PER_SHEET)}
+
+
+def sheet_scene_indices(scene_count: int, sheet: int) -> list[int]:
+    """Zero-based scene indices drawn on a one-based sheet number, in row-major order."""
+    start = (sheet - 1) * PANELS_PER_SHEET
+    return list(range(start, min(scene_count, start + PANELS_PER_SHEET)))
+
+
+def normalize_storyboard_grid(plan: dict) -> dict:
+    """The runner, not the model, owns the mechanical grid derived from the scene count."""
+    scenes = plan.get("scenes")
+    if not isinstance(scenes, list):
+        return plan
+    grid = demo_storyboard_grid(len(scenes))
+    if plan.get("storyboard_grid") == grid:
+        return plan
+    return {**plan, "storyboard_grid": grid}
 
 
 def validate_script(plan: dict) -> None:

@@ -271,8 +271,8 @@ class MailboxRecoveryTests(unittest.TestCase):
                                    "problem_relevance_score": 4, "practical_payoff_score": 4, "surprise_score": 4, "watch_worthiness_score": 4,
                                    "problem_relevance_reason": "common", "practical_payoff_reason": "useful", "surprise_reason": "new",
                                    "watch_worthiness_reason": "worthwhile"})
-                if name == "developer-image":
-                    Image.new("RGB", (900, 1400), "blue").save(daily / "storyboard.png")
+                if name == "developer-image-1":
+                    Image.new("RGB", (900, 1400), "blue").save(daily / "storyboard-1.png")
                     result = {"status": "ok", "built_in_imagegen_called": True}
                 if name == "scene-direction":
                     result = {"feasible": True, "object_identity": "same object", "unresolved_risks": [],
@@ -311,7 +311,7 @@ class MailboxRecoveryTests(unittest.TestCase):
                 clock.return_value = NOW + timedelta(minutes=2)
                 self.assertEqual(m.process_request(request, root)["status"], "scheduled")
             self.assertEqual(len(renders), 1)
-            self.assertEqual(stages.count("developer-image"), 1)
+            self.assertEqual(stages.count("developer-image-1"), 1)
             self.assertEqual(stages.count("main-audit"), 1)
             self.assertEqual(len(uploads), 2)
 

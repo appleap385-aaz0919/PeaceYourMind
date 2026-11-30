@@ -38,8 +38,11 @@ class ImprovementTests(unittest.TestCase):
             with self.assertRaisesRegex(i.ImprovementLimitReached, "image call"):
                 i.reserve_call(run, "developer-image", self.now, self.now + timedelta(hours=1))
             state = json.loads(i.budget_path(run).read_text())
-            self.assertEqual(state["codex_calls"], 5)
-            self.assertEqual(state["image_calls"], 5)
+            self.assertEqual(state["codex_calls"], i.MAX_IMAGE_CALLS)
+            self.assertEqual(state["image_calls"], i.MAX_IMAGE_CALLS)
+            for stage in ("developer-image-2", "developer-visual-repair-1-s2", "developer-image"):
+                self.assertTrue(i.is_image_stage(stage), stage)
+            self.assertFalse(i.is_image_stage("main-audit"))
 
     def test_codex_budget_rejects_before_starting_external_process(self):
         with tempfile.TemporaryDirectory() as tmp:

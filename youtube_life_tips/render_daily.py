@@ -1,4 +1,10 @@
-"""Render one newly generated daily storyboard and Korean narration to a Short."""
+"""Render one newly generated daily storyboard and Korean narration to a Short.
+
+Layout (2026-11-30): each scene's portrait photo fills a 720x780 box under the heading, with a
+blurred copy of the same photo behind it; the narration appears as speech-timed subtitle pages
+below the photo; the photo moves with a slow zoom. The previous layout placed a 543x362 landscape
+crop at 672x448, about a third of the frame, with a fixed four-line caption.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +13,7 @@ import asyncio
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 from datetime import date, datetime
@@ -14,10 +21,10 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 from life_schedule import release_key
 from background_process import hidden_process_options
-from editorial import STORYBOARD_MIN_ASPECT, demo_storyboard_grid, validate_script
+from editorial import MAX_SCENES, STORYBOARD_MIN_ASPECT, demo_storyboard_grid, validate_script
 from video_limits import MIN_DURATION_SECONDS, MAX_DURATION_SECONDS, validate_duration
 from reliability import atomic_json
 
@@ -26,7 +33,12 @@ ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "work" / "daily"
 VENDOR = ROOT / "work" / "vendor"
 WIDTH, HEIGHT, FPS = 720, 1280, 15
-VISUAL_TOP, VISUAL_HEIGHT, VISUAL_WIDTH = 278, 672, 672
+PHOTO_TOP, PHOTO_HEIGHT = 236, 780
+SUBTITLE_TOP, SUBTITLE_HEIGHT, SUBTITLE_LINE = 1024, 160, 54
+TEXT_WIDTH = 632
+SUBTITLE_MAX_LINES = 2
+ZOOM_END = 1.04
+CROSSFADE_SECONDS = 0.12
 BACKGROUND = "#20281f"
 VOICE = "ko-KR-InJoonNeural"
 
@@ -81,9 +93,14 @@ def load_content(path: Path, requested_date: date) -> dict[str, Any]:
     return content
 
 
+def words_path(voice_path: Path) -> Path:
+    return voice_path.with_suffix(".words.json")
+
+
 async def synthesize_segments(
     scenes: list[dict[str, str]], output_paths: list[Path], *, rate: str = "+8%"
 ) -> None:
+    """Synthesize each scene and keep Edge TTS word timings beside its audio for subtitles."""
     if not VENDOR.is_dir():
         raise RuntimeError("local TTS package folder work/vendor is missing")
     sys.path.insert(0, str(VENDOR))
@@ -92,9 +109,17 @@ async def synthesize_segments(
     except ImportError as exc:
         raise RuntimeError("Edge TTS is not installed in work/vendor; daily run skipped") from exc
     for scene, output in zip(scenes, output_paths, strict=True):
-        await edge_tts.Communicate(
-            scene["narration"], VOICE, rate=rate, pitch="+1Hz"
-        ).save(str(output))
+        communicate = edge_tts.Communicate(scene["narration"], VOICE, rate=rate, pitch="+1Hz",
+                                           boundary="WordBoundary")
+        words = []
+        with output.open("wb") as stream:
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    stream.write(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    words.append({"text": chunk["text"], "start": chunk["offset"] / 10_000_000,
+                                  "end": (chunk["offset"] + chunk["duration"]) / 10_000_000})
+        words_path(output).write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
 
 
 def voice_signature(content: dict) -> str:
@@ -123,9 +148,10 @@ def save_voice_cache(content: dict, cache_dir: Path, paths: list[Path]) -> None:
     })
 
 
-def load_panels(path: Path, columns: int = 2, rows: int = 2) -> list[Image.Image]:
+def split_storyboard(path: Path, columns: int = 2, rows: int = 2) -> list[Image.Image]:
+    """Crop one generated sheet into its panels, following white row gutters when present."""
     if not path.is_file():
-        raise FileNotFoundError("today's newly generated storyboard.png is missing")
+        raise FileNotFoundError(f"today's newly generated {path.name} is missing")
     sample_dir = (ROOT / "work" / "sample").resolve()
     if sample_dir in path.resolve().parents:
         raise ValueError("sample assets are not valid daily artwork")
@@ -164,27 +190,83 @@ def load_panels(path: Path, columns: int = 2, rows: int = 2) -> list[Image.Image
               (col + 1) * width // columns - (gutter_x if col < columns - 1 else 0),
               boundaries[row + 1] - (gutter_y if row < rows - 1 else 0))
              for row in range(rows) for col in range(columns)]
-    panels = []
-    for box in boxes:
-        panel = storyboard.crop(box)
-        # Keep every part of the generated panel visible. A center crop can hide
-        # hands, tools, or the result that the narration asks viewers to inspect.
-        # Keep the complete instruction above the caption box and below the headline.
-        foreground = ImageOps.contain(panel, (VISUAL_WIDTH, VISUAL_HEIGHT), method=Image.Resampling.LANCZOS)
-        canvas = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
-        canvas.paste(foreground, ((WIDTH - foreground.width) // 2,
-                                 VISUAL_TOP + (VISUAL_HEIGHT - foreground.height) // 2))
-        panels.append(canvas)
-    return panels
+    return [trim_white_border(storyboard.crop(box)) for box in boxes]
+
+
+def trim_white_border(panel: Image.Image, limit: float = 0.08) -> Image.Image:
+    """Remove leftover gutter lines so a generated sheet's uneven white seams do not frame the photo."""
+    width, height = panel.size
+
+    def white(points) -> bool:
+        samples = [panel.getpixel(point) for point in points]
+        return sum(min(pixel) >= 245 for pixel in samples) >= 0.97 * len(samples)
+
+    step_x, step_y = max(1, width // 120), max(1, height // 120)
+    left, top, right, bottom = 0, 0, width, height
+    while left < width * limit and white([(left, y) for y in range(0, height, step_y)]):
+        left += 1
+    while right > width * (1 - limit) and white([(right - 1, y) for y in range(0, height, step_y)]):
+        right -= 1
+    while top < height * limit and white([(x, top) for x in range(left, right, step_x)]):
+        top += 1
+    while bottom > height * (1 - limit) and white([(x, bottom - 1) for x in range(left, right, step_x)]):
+        bottom -= 1
+    return panel.crop((left, top, right, bottom)) if (left, top, right, bottom) != (0, 0, width, height) else panel
+
+
+def scene_layers(panel: Image.Image) -> tuple[Image.Image, Image.Image, tuple[int, int]]:
+    """Backdrop canvas, the fully visible photo, and its position inside the photo box.
+
+    The photo is contained, never cropped, so hands, tools and results stay visible. A blurred,
+    darkened copy of the same panel fills the rest of the full-width photo box.
+    """
+    box = (WIDTH, PHOTO_HEIGHT)
+    backdrop = ImageOps.fit(panel, box, method=Image.Resampling.LANCZOS)
+    backdrop = ImageEnhance.Brightness(backdrop.filter(ImageFilter.GaussianBlur(28))).enhance(0.42)
+    canvas = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
+    canvas.paste(backdrop, (0, PHOTO_TOP))
+    photo = ImageOps.contain(panel, box, method=Image.Resampling.LANCZOS)
+    offset = ((WIDTH - photo.width) // 2, PHOTO_TOP + (PHOTO_HEIGHT - photo.height) // 2)
+    return canvas, photo, offset
+
+
+def place_photo(canvas: Image.Image, photo: Image.Image, offset: tuple[int, int], zoom: float = 1.0) -> Image.Image:
+    frame = canvas.copy()
+    if zoom > 1.0001:
+        width, height = photo.size
+        enlarged = photo.resize((round(width * zoom), round(height * zoom)), Image.Resampling.BICUBIC)
+        left, top = (enlarged.width - width) // 2, (enlarged.height - height) // 2
+        photo = enlarged.crop((left, top, left + width, top + height))
+    frame.paste(photo, offset)
+    return frame
+
+
+def load_panels(path: Path, columns: int = 2, rows: int = 2) -> list[Image.Image]:
+    """Scene backgrounds for one sheet: photo placed in the full-width box, no text yet."""
+    return [place_photo(*scene_layers(panel)) for panel in split_storyboard(path, columns, rows)]
+
+
+def scene_panels(day_dir: Path, content: dict[str, Any]) -> list[Image.Image]:
+    """Raw scene photos from portrait 2x2 sheets, or from a legacy single storyboard."""
+    scenes = content["scenes"]
+    grid = content.get("storyboard_grid") or demo_storyboard_grid(len(scenes))
+    if "sheets" in grid:
+        panels: list[Image.Image] = []
+        for sheet in range(1, grid["sheets"] + 1):
+            panels.extend(split_storyboard(day_dir / f"storyboard-{sheet}.png", grid["columns"], grid["rows"]))
+        return panels[:len(scenes)]
+    panels = split_storyboard(day_dir / "storyboard.png", grid["columns"], grid["rows"])
+    return [panels[scene.get("panel_index", index)] for index, scene in enumerate(scenes)]
 
 
 def fonts() -> tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont, ImageFont.FreeTypeFont]:
+    """Heading, subtitle and small label fonts."""
     regular, bold = Path("C:/Windows/Fonts/malgun.ttf"), Path("C:/Windows/Fonts/malgunbd.ttf")
     if not regular.is_file() or not bold.is_file():
         raise RuntimeError("Korean Malgun fonts are required for readable captions")
     return (
         ImageFont.truetype(str(bold), 43),
-        ImageFont.truetype(str(bold), 32),
+        ImageFont.truetype(str(bold), 38),
         ImageFont.truetype(str(regular), 24),
     )
 
@@ -232,22 +314,118 @@ def display_heading(hook, heading, index):
     return hook if index == 0 else heading or hook
 
 
+def word_starts(tokens: list[str], words: list[dict] | None, duration: float) -> list[float]:
+    """Start time of each narration token from Edge TTS word boundaries, else by text length."""
+    def normalized(text: str) -> str:
+        return re.sub(r"[\W_]+", "", text)
+
+    if words:
+        token_text = [normalized(token) for token in tokens]
+        joined = "".join(token_text)
+        owner = [index for index, text in enumerate(token_text) for _ in text]
+        starts: list[float | None] = [None] * len(tokens)
+        cursor = 0
+        for word in words:
+            text = normalized(str(word.get("text", "")))
+            if not text:
+                continue
+            position = joined.find(text, cursor)
+            if position < 0 or position - cursor > 12:
+                continue
+            token = owner[position]
+            if starts[token] is None:
+                starts[token] = max(0.0, float(word.get("start", 0.0)))
+            cursor = position + len(text)
+        if tokens and sum(value is not None for value in starts) >= 0.6 * len(tokens):
+            previous = 0.0
+            filled = []
+            for value in starts:
+                previous = value if value is not None and value >= previous else previous
+                filled.append(previous)
+            return filled
+    lengths = [max(1, len(normalized(token))) for token in tokens]
+    total = sum(lengths) or 1
+    starts, cursor = [], 0.0
+    for length in lengths:
+        starts.append(cursor)
+        cursor += duration * length / total
+    return starts
+
+
+def subtitle_pages(narration: str, words: list[dict] | None, duration: float,
+                   draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> list[dict[str, Any]]:
+    """Split the exact narration into pages of at most two lines, timed to the voice."""
+    tokens = narration.split()
+    starts = word_starts(tokens, words, duration)
+    groups: list[list[int]] = []
+    current: list[int] = []
+    for index, token in enumerate(tokens):
+        candidate = current + [index]
+        if current and len(wrap_text(draw, " ".join(tokens[i] for i in candidate), font, TEXT_WIDTH)) > SUBTITLE_MAX_LINES:
+            groups.append(current)
+            current = [index]
+        else:
+            current = candidate
+        if len(current) >= 2 and re.search(r"[.?!…]['\"’”)]*$", token):
+            groups.append(current)
+            current = []
+    if current:
+        groups.append(current)
+    pages = []
+    for number, group in enumerate(groups):
+        start = 0.0 if number == 0 else starts[group[0]]
+        end = duration if number == len(groups) - 1 else starts[groups[number + 1][0]]
+        pages.append({"text": " ".join(tokens[i] for i in group), "start": round(start, 3), "end": round(max(end, start), 3)})
+    return pages
+
+
 def validate_layout(content):
     draw = ImageDraw.Draw(Image.new("RGB", (WIDTH, HEIGHT)))
-    hook_font, caption_font, _ = fonts()
+    hook_font, subtitle_font, _ = fonts()
     fitted_text(draw, content["hook"], hook_font, 630, 2, 36, "hook")
     for i, scene in enumerate(content["scenes"]):
-        fitted_text(draw, display_heading(content["hook"], scene.get("heading"), i), hook_font, 632, 2, 36, f"scene {i + 1} heading")
-        fitted_text(draw, scene["caption"], caption_font, 632, 4, 30, f"scene {i + 1} caption")
-    grid = content.get("storyboard_grid", demo_storyboard_grid(len(content["scenes"])))
+        fitted_text(draw, display_heading(content["hook"], scene.get("heading"), i), hook_font, TEXT_WIDTH, 2, 36, f"scene {i + 1} heading")
+        # Subtitles show the narration itself; every word must fit one subtitle line.
+        wrap_text(draw, scene.get("narration", ""), subtitle_font, TEXT_WIDTH)
+    scene_count = len(content["scenes"])
+    grid = content.get("storyboard_grid") or demo_storyboard_grid(scene_count)
     if any(type(grid.get(key)) is not int or grid[key] < 1 for key in ("columns", "rows")):
         raise ValueError("storyboard_grid dimensions must be positive integers")
-    if grid["columns"] not in (2, 3) or grid["rows"] != math.ceil(len(content["scenes"]) / grid["columns"]):
+    if "sheets" in grid:
+        if scene_count > MAX_SCENES:
+            raise ValueError(f"use at most {MAX_SCENES} scenes; split the explanation less finely")
+        if grid != demo_storyboard_grid(scene_count):
+            raise ValueError("storyboard_grid must use portrait 2x2 sheets with one panel per scene")
+    elif grid["columns"] not in (2, 3) or grid["rows"] != math.ceil(scene_count / grid["columns"]):
         raise ValueError("storyboard_grid must have two or three columns and one panel per scene")
     for i, scene in enumerate(content["scenes"]):
         index = scene.get("panel_index", i)
         if type(index) is not int or index != i:
             raise ValueError("Every scene must use its own row-major storyboard panel")
+
+
+def draw_header(image: Image.Image, hook: str, heading: str | None, index: int, scene_count: int,
+                hook_font: ImageFont.FreeTypeFont, small_font: ImageFont.FreeTypeFont) -> None:
+    draw = ImageDraw.Draw(image)
+    draw.text((44, 48), "살림 한 수", font=small_font, fill="#b9cdb0")
+    draw.text((WIDTH - 44, 51), "AI 재현", font=small_font, fill="#bec8b9", anchor="ra")
+    heading_lines, fitted = fitted_text(draw, display_heading(hook, heading, index), hook_font, TEXT_WIDTH, 2, 36, "heading")
+    for line_index, line in enumerate(heading_lines):
+        draw.text((44, 112 + line_index * 57), line, font=fitted, fill="#f9f6ee")
+    draw.text((44, 1194), f"{index + 1:02d} / {scene_count}", font=small_font, fill="#a5b39f")
+    draw.rectangle((44, 1237, WIDTH - 44, 1241), fill="#495143")
+
+
+def subtitle_strip(text: str, subtitle_font: ImageFont.FreeTypeFont) -> Image.Image:
+    strip = Image.new("RGB", (WIDTH, SUBTITLE_HEIGHT), BACKGROUND)
+    draw = ImageDraw.Draw(strip)
+    if text.strip():
+        lines, fitted = fitted_text(draw, text, subtitle_font, TEXT_WIDTH, SUBTITLE_MAX_LINES, 32, "subtitle")
+        y = SUBTITLE_HEIGHT // 2 - (len(lines) - 1) * SUBTITLE_LINE // 2
+        for line in lines:
+            draw.text((WIDTH // 2, y), line, font=fitted, fill="#f9f6ee", anchor="mm")
+            y += SUBTITLE_LINE
+    return strip
 
 
 def overlay_for_scene(
@@ -261,20 +439,10 @@ def overlay_for_scene(
     scene_count: int = 4,
     heading: str | None = None,
 ) -> Image.Image:
+    """One still frame: header, the given subtitle page, counter and progress track."""
     image = scene_image.copy().convert("RGB")
-    draw = ImageDraw.Draw(image)
-    draw.text((44, 48), "살림 한 수", font=small_font, fill="#b9cdb0")
-    draw.text((WIDTH - 44, 51), "AI 재현", font=small_font, fill="#bec8b9", anchor="ra")
-    heading_lines, hook_font = fitted_text(draw, display_heading(hook, heading, index), hook_font, 632, 2, 36, "heading")
-    for line_index, line in enumerate(heading_lines):
-        draw.text((44, 112 + line_index * 57), line, font=hook_font, fill="#f9f6ee")
-    caption_lines, caption_font = fitted_text(draw, caption, caption_font, 632, 4, 30, f"scene {index + 1} caption")
-    y = 1074 - (len(caption_lines) - 1) * 24
-    for line in caption_lines:
-        draw.text((WIDTH // 2, y), line, font=caption_font, fill="#f9f6ee", anchor="mm")
-        y += 48
-    draw.text((44, 1194), f"{index + 1:02d} / {scene_count}", font=small_font, fill="#a5b39f")
-    draw.rectangle((44, 1237, WIDTH - 44, 1241), fill="#495143")
+    draw_header(image, hook, heading, index, scene_count, hook_font, small_font)
+    image.paste(subtitle_strip(caption, caption_font), (0, SUBTITLE_TOP))
     return image
 
 
@@ -298,46 +466,64 @@ def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path]
     for i in range(len(voice_paths)):
         filters.append(f"[{i}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[a{i}]")
         labels.append(f"[a{i}]")
-    filters.append("".join(labels) + f"concat=n={len(labels)}:v=0:a=1[out]")
+    # Concatenate, then normalize speech loudness for phone playback without changing duration.
+    filters.append("".join(labels) + f"concat=n={len(labels)}:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[out]")
     args.extend([
         "-filter_complex", ";".join(filters), "-map", "[out]", "-threads", "1",
         "-c:a", "libmp3lame", "-q:a", "4", str(voice),
     ])
     run(args)
 
-    scene_count = len(content["scenes"])
-    grid = content.get("storyboard_grid", demo_storyboard_grid(scene_count))
-    panels = load_panels(day_dir / "storyboard.png", grid["columns"], grid["rows"])
-    hook_font, caption_font, small_font = fonts()
-    frames = [
-        overlay_for_scene(panels[scene.get("panel_index", i)], scene["caption"], content["hook"], i,
-                          hook_font, caption_font, small_font, scene_count, scene.get("heading"))
-        for i, scene in enumerate(content["scenes"])
-    ]
+    scenes = content["scenes"]
+    scene_count = len(scenes)
+    panels = scene_panels(day_dir, content)
+    hook_font, subtitle_font, small_font = fonts()
+    draw = ImageDraw.Draw(Image.new("RGB", (WIDTH, HEIGHT)))
+    layers, pages, strips = [], [], []
+    for index, (scene, panel, voice_path, length) in enumerate(zip(scenes, panels, voice_paths, lengths, strict=True)):
+        canvas, photo, offset = scene_layers(panel)
+        draw_header(canvas, content["hook"], scene.get("heading"), index, scene_count, hook_font, small_font)
+        layers.append((canvas, photo, offset))
+        timing = json.loads(words_path(voice_path).read_text(encoding="utf-8")) if words_path(voice_path).is_file() else None
+        scene_pages = subtitle_pages(scene["narration"], timing, length, draw, subtitle_font)
+        pages.append(scene_pages)
+        strips.append([subtitle_strip(page["text"], subtitle_font) for page in scene_pages])
+
     output.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = subprocess.Popen(
         [
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-threads", "1",
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}",
             "-r", str(FPS), "-i", "-", "-i", str(voice), "-t", f"{total:.3f}", "-shortest",
-            "-c:v", "libx264", "-preset", "veryfast", "-threads", "1", "-crf", "24",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(output),
+            "-c:v", "libx264", "-preset", "faster", "-threads", "1", "-crf", "21",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(output),
         ],
         stdin=subprocess.PIPE,
         **hidden_process_options(),
     )
     assert ffmpeg.stdin is not None
+    previous_frame = None
+    current_scene = -1
     try:
         for frame_number in range(math.ceil(total * FPS)):
             t = frame_number / FPS
             scene_index = max(i for i, start in enumerate(starts) if start <= t)
-            transition = t - starts[scene_index]
-            current = frames[scene_index]
-            if scene_index > 0 and transition < 0.12:
-                current = Image.blend(frames[scene_index - 1], current, max(0.0, min(1.0, transition / 0.12)))
-            current = current.copy()
-            ImageDraw.Draw(current).rectangle((44, 1237, 44 + round(632 * t / total), 1241), fill="#b9cdb0")
-            ffmpeg.stdin.write(current.tobytes())
+            if scene_index != current_scene:
+                current_scene = scene_index
+                outgoing = previous_frame
+            local = t - starts[scene_index]
+            canvas, photo, offset = layers[scene_index]
+            zoom = 1 + (ZOOM_END - 1) * min(1.0, local / max(lengths[scene_index], 0.001))
+            frame = place_photo(canvas, photo, offset, zoom)
+            page_index = max(i for i, page in enumerate(pages[scene_index]) if page["start"] <= local + 1e-6) \
+                if pages[scene_index] else None
+            if page_index is not None:
+                frame.paste(strips[scene_index][page_index], (0, SUBTITLE_TOP))
+            if scene_index > 0 and outgoing is not None and local < CROSSFADE_SECONDS:
+                frame = Image.blend(outgoing, frame, max(0.0, min(1.0, local / CROSSFADE_SECONDS)))
+            ImageDraw.Draw(frame).rectangle((44, 1237, 44 + round(632 * t / total), 1241), fill="#b9cdb0")
+            ffmpeg.stdin.write(frame.tobytes())
+            previous_frame = frame
     finally:
         ffmpeg.stdin.close()
     if ffmpeg.wait() != 0:
@@ -355,6 +541,7 @@ def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path]
     if "#Shorts" not in title:
         title += " #Shorts"
     description = content.get("description", "오늘 바로 써볼 수 있는 생활꿀팁을 전해드립니다.").strip()
+    grid = content.get("storyboard_grid") or demo_storyboard_grid(scene_count)
     metadata = {
         "date": content["date"], "slot": content.get("slot", "am"),
         "release_key": release_key(content["date"], content.get("slot", "am")),
@@ -365,10 +552,16 @@ def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path]
         "width": actual_width, "height": actual_height, "voice": VOICE,
         "voice_rate": content.get("voice_rate", "+8%"),
         "narration_seconds": [round(value, 2) for value in lengths], "sources": content["sources"],
-        "render_style": "photoreal_demo",
+        "render_style": "photoreal_demo_v2",
+        "storyboard_sheets": ([f"storyboard-{n}.png" for n in range(1, grid["sheets"] + 1)]
+                              if "sheets" in grid else ["storyboard.png"]),
+        "subtitle_timing": ["edge_word_boundary" if words_path(path).is_file() else "proportional"
+                            for path in voice_paths],
         "full_decode_verified": True,
-        "screen_text": {"hook": content["hook"], "captions": [scene["caption"] for scene in content["scenes"]],
-                        "headings": [display_heading(content["hook"], scene.get("heading"), i) for i, scene in enumerate(content["scenes"])], "ai_label": "AI 재현"},
+        "screen_text": {"hook": content["hook"],
+                        "headings": [display_heading(content["hook"], scene.get("heading"), i) for i, scene in enumerate(scenes)],
+                        "subtitles": [[page["text"] for page in scene_pages] for scene_pages in pages],
+                        "captions": [scene["caption"] for scene in scenes], "ai_label": "AI 재현"},
     }
     (day_dir / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metadata, ensure_ascii=True, indent=2))

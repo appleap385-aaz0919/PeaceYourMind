@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,11 +24,13 @@ from reliability import RetryableError, atomic_json, is_transient, read_receipt
 from resumable_upload import recovered_receipt
 from life_schedule import release_key, publish_clock, cutoff_clock, cutoff_reason
 from background_process import hidden_process_options
-from editorial import STORYBOARD_MIN_ASPECT, latest_editorial_review_path, validate_script, validate_comprehension
+from editorial import (STORYBOARD_MIN_ASPECT, PANELS_PER_SHEET, demo_storyboard_grid, latest_editorial_review_path,
+                       normalize_storyboard_grid, sheet_scene_indices, validate_script, validate_comprehension)
 from video_limits import MIN_DURATION_SECONDS, MAX_DURATION_SECONDS, validate_duration
 from improvement import (ImprovementLimitReached, release_deadline, reserve_call,
-                         correction_feedback, record_failure, budget_path)
+                         correction_feedback, record_failure, budget_path, is_image_stage)
 from scene_direction import prepare_scene_direction, plan_hash
+from topic_memory import format_balance, format_history_index, format_pool, mark_pool, merge_draft_candidates
 
 
 ROOT = Path(__file__).resolve().parent
@@ -55,6 +58,99 @@ VIEWER_QUALITY_SCORES = (
 VIEWER_QUALITY_REASONS = (
     "problem_relevance_reason", "practical_payoff_reason", "surprise_reason", "watch_worthiness_reason",
 )
+# Codex reports plan exhaustion with different wording; all of them stop the release without retrying.
+QUOTA_MARKERS = ("usage limit", "out of credits", "add credits", "purchase more credits", "insufficient_quota")
+SHEET_NAME = re.compile(r"^storyboard(?:-(\d+))?\.png$")
+
+
+def quota_error(output: str) -> str | None:
+    """Return the CLI's quota/credit error message from its JSON event stream, if any."""
+    for line in (output or "").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict) or event.get("type") not in {"error", "turn.failed"}:
+            continue
+        error = event.get("error")
+        message = str(event.get("message") or (error.get("message") if isinstance(error, dict) else "") or "")
+        if any(marker in message.lower() for marker in QUOTA_MARKERS):
+            return message
+    return None
+
+
+def plan_rejection(value: Any) -> str | None:
+    """A revision stage may legitimately refuse the candidate instead of returning a plan."""
+    if isinstance(value, dict) and value.get("approved") is False and not isinstance(value.get("scenes"), list):
+        return str(value.get("reason") or "the session rejected this candidate without a reason")
+    return None
+
+
+def storyboard_sheets(day_dir: Path, scene_count: int) -> list[Path]:
+    return [day_dir / f"storyboard-{number}.png" for number in range(1, demo_storyboard_grid(scene_count)["sheets"] + 1)]
+
+
+def existing_storyboard_images(day_dir: Path) -> list[Path]:
+    """Current sheets in order, or the legacy single storyboard for resumed older releases."""
+    sheets = sorted((path for path in day_dir.glob("storyboard-*.png")
+                     if (match := SHEET_NAME.match(path.name)) and match.group(1)),
+                    key=lambda path: int(SHEET_NAME.match(path.name).group(1)))
+    legacy = day_dir / "storyboard.png"
+    return sheets or ([legacy] if legacy.is_file() else [])
+
+
+def storyboard_digest(paths: list[Path]) -> str:
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def recover_generated_image(root: Path, log_path: Path, target: Path) -> Path | None:
+    """Copy the image a Codex session generated when its sandbox was denied the copy itself.
+
+    Built-in ImageGen writes to CODEX_HOME/generated_images/<thread id>/. The Windows sandbox
+    has intermittently denied reading that folder (2026-11-20, 11-23, 11-30), so the session
+    reported a generated but unsaved image and the candidate lost its only call for that sheet.
+    The runner is not sandboxed and the thread id ties the file to exactly this stage.
+    """
+    try:
+        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    thread = None
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "thread.started":
+            thread = str(event.get("thread_id") or "")
+            break
+    if not thread or not re.fullmatch(r"[0-9A-Za-z-]+", thread):
+        return None
+    home = Path(codex_environment(root).get("CODEX_HOME", str(Path.home() / ".codex")))
+    images = sorted((home / "generated_images" / thread).glob("*.png"), key=lambda path: path.stat().st_mtime)
+    if not images:
+        return None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(images[-1], target)
+    return images[-1]
+
+
+def failed_scene_numbers(audit: dict, scene_count: int) -> list[int]:
+    """Scenes whose picture failed: the audit's explicit list, else numbers named in its issues."""
+    numbers: set[int] = set()
+    explicit = audit.get("failed_scenes") if isinstance(audit, dict) else None
+    if isinstance(explicit, list):
+        numbers.update(value for value in explicit if type(value) is int)
+    if not numbers and isinstance(audit, dict):
+        text = json.dumps(audit.get("issues", []), ensure_ascii=False)
+        for group in re.findall(r"((?:\d{1,2}\s*[·,/및와과]\s*)*\d{1,2})\s*(?:번|장면)", text):
+            numbers.update(int(value) for value in re.findall(r"\d+", group))
+        numbers.update(int(value) for value in re.findall(r"(?:[Ss]cenes?|[Pp]anels?)\s*(\d{1,2})", text))
+    return sorted(number for number in numbers if 1 <= number <= scene_count)
 
 
 class WorkflowSkipped(RuntimeError):
@@ -442,15 +538,17 @@ def call_codex(
     args.extend(["-o", str(final_path), "-"])
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / f"{stage}-instructions.txt").write_text(prompt, encoding="utf-8")
-    image_attempt = run_dir / "imagegen-attempt.json"
-    if stage == "developer-image":
+    generates_image = stage == "developer-image" or stage.startswith("developer-image-")
+    image_attempt = run_dir / ("imagegen-attempt.json" if stage == "developer-image" else f"{stage}-attempt.json")
+    if generates_image:
         if image_attempt.exists():
-            raise WorkflowSkipped("ImageGen was already attempted for this release; refusing a second generation")
+            raise WorkflowSkipped("ImageGen was already attempted for this sheet; refusing a second generation")
         atomic_json(image_attempt, {"started_at_kst": now_kst().isoformat()})
+    timeout = stage_timeout(deadline, CODEX_TIMEOUT_SECONDS)
     try:
         result = subprocess.run(
             args, input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=stage_timeout(deadline, CODEX_TIMEOUT_SECONDS), cwd=root,
+            timeout=timeout, cwd=root,
             env=codex_environment(root),
             **hidden_process_options(),
         )
@@ -458,24 +556,25 @@ def call_codex(
         partial = "".join(value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
                           for value in (exc.stdout, exc.stderr))
         (run_dir / f"{stage}.log").write_text(partial, encoding="utf-8")
-        if stage == "developer-image":
+        if generates_image:
             raise WorkflowSkipped("ImageGen timed out; its completion is uncertain and it will not be called twice") from exc
         final_path.unlink(missing_ok=True)
+        if timeout < CODEX_TIMEOUT_SECONDS:
+            # The stage was cut short by the release's 60-minute budget or publishing cutoff,
+            # not by its own 15-minute limit; a retry would face the same exhausted deadline.
+            raise ImprovementLimitReached(
+                f"release time budget exhausted during {stage} ({timeout / 60:.1f} min were left)") from exc
         raise RetryableError(f"Codex {stage} timed out") from exc
     log_path = run_dir / f"{stage}.log"
     log_path.write_text((result.stdout or "") + (result.stderr or ""), encoding="utf-8")
     if result.returncode:
         # CLI output also contains commands and source excerpts. Report the
         # actual error event instead of mistaking a printed code line for it.
-        for line in (result.stdout or "").splitlines():
-            try:
-                event = json.loads(line)
-            except ValueError:
-                continue
-            if event.get("type") == "error" and "usage limit" in str(event.get("message", "")).lower():
-                raise WorkflowSkipped(f"Codex {stage}: {event['message']}")
+        quota = quota_error(result.stdout or "")
+        if quota:
+            raise WorkflowSkipped(f"Codex quota exhausted at {stage}: {quota}")
         tail = (result.stderr or result.stdout or "Codex returned a non-zero exit code")[-1200:].strip()
-        if stage != "developer-image" and is_transient(tail):
+        if not generates_image and is_transient(tail):
             final_path.unlink(missing_ok=True)
             raise RetryableError(f"Codex {stage} temporarily failed: {tail}")
         raise WorkflowSkipped(f"Codex {stage} step failed: {tail}")
@@ -551,12 +650,14 @@ def validate_review(review: dict[str, Any], scene_count: int | None = None) -> N
 
 def validate_new_storyboard(path: Path, day_dir: Path, root: Path = ROOT) -> str:
     if not path.is_file():
-        raise WorkflowSkipped("built-in ImageGen did not save today's storyboard.png")
+        raise WorkflowSkipped(f"built-in ImageGen did not save today's {path.name}")
     sample = root / "work" / "sample" / "storyboard.png"
     current_path = path.resolve()
-    candidates = [sample, *(root / "work" / "daily").glob("*/storyboard.png"),
-                  *(root / "work" / "samples").glob("*/storyboard.png"),
-                  *(root / "work" / "previews").glob("*/storyboard.png")]
+    # Compare against every generated sheet (legacy storyboard.png or storyboard-N.png), including the
+    # other sheets of this release. Repair outputs and archives are copies of a sheet, not other art.
+    candidates = [sample, *(item for folder in ("daily", "samples", "previews")
+                            for item in (root / "work" / folder).glob("*/storyboard*.png")
+                            if SHEET_NAME.match(item.name))]
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if any(
         item.is_file()
@@ -577,13 +678,37 @@ def validate_new_storyboard(path: Path, day_dir: Path, root: Path = ROOT) -> str
 
 
 def repair_storyboard(root: Path, run_dir: Path, day_dir: Path, audit: dict, attempt: int,
-                      deadline: datetime | None = None) -> None:
-    """Edit a failed panel in the current candidate, preserving approved text and original art."""
+                      deadline: datetime | None = None, scene_count: int | None = None) -> None:
+    """Edit failed panels in the current candidate, preserving approved text and original art.
+
+    With portrait sheets only the sheets that hold a failed scene are edited, one recorded
+    ImageGen edit per sheet. A legacy single storyboard keeps the original single-edit path.
+    """
     if attempt not in (1, 2):
         raise WorkflowSkipped("at most two targeted visual repairs are allowed")
-    storyboard = day_dir / "storyboard.png"
-    output = day_dir / f"storyboard-visual-repair-{attempt}.png"
-    stage = f"developer-visual-repair-{attempt}"
+    images = existing_storyboard_images(day_dir)
+    if not images or images[0].name == "storyboard.png":
+        _edit_storyboard_image(root, run_dir, day_dir, audit, attempt, day_dir / "storyboard.png",
+                               day_dir / f"storyboard-visual-repair-{attempt}.png",
+                               f"developer-visual-repair-{attempt}", "", deadline)
+        return
+    count = scene_count or len(images) * PANELS_PER_SHEET
+    failed = failed_scene_numbers(audit, count)
+    targets = sorted({(number - 1) // PANELS_PER_SHEET + 1 for number in failed}) or list(range(1, len(images) + 1))
+    for sheet in targets:
+        indices = sheet_scene_indices(count, sheet)
+        on_sheet = [number for number in failed if number - 1 in indices]
+        scope = (f"The attached image is storyboard sheet {sheet}: its cells, in row-major order, show scenes "
+                 f"{indices[0] + 1}-{indices[-1] + 1}. Edit only the cell(s) for scene(s) "
+                 f"{', '.join(map(str, on_sheet)) or 'named in the audit'} and keep every other cell unchanged. ")
+        _edit_storyboard_image(root, run_dir, day_dir, audit, attempt, day_dir / f"storyboard-{sheet}.png",
+                               day_dir / f"storyboard-{sheet}-visual-repair-{attempt}.png",
+                               f"developer-visual-repair-{attempt}-s{sheet}", scope, deadline)
+
+
+def _edit_storyboard_image(root: Path, run_dir: Path, day_dir: Path, audit: dict, attempt: int,
+                           storyboard: Path, output: Path, stage: str, scope: str,
+                           deadline: datetime | None) -> None:
     receipt = run_dir / f"{stage}.json"
     ledger = run_dir / f"{stage}-attempt.json"
     archive = day_dir / "repairs" / f"before-visual-{attempt}"
@@ -591,13 +716,13 @@ def repair_storyboard(root: Path, run_dir: Path, day_dir: Path, audit: dict, att
         if ledger.exists():
             raise WorkflowSkipped("visual repair completion is uncertain; refusing a duplicate ImageGen edit")
         archive.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(storyboard, archive / "storyboard.png")
+        shutil.copy2(storyboard, archive / storyboard.name)
         atomic_json(archive / "audit.json", audit)
         atomic_json(ledger, {"started_at_kst": now_kst().isoformat()})
         prompt = (
             f"ROLE: DEVELOPER — targeted edit only. Work inside {root}. Do not launch other sessions, "
             "research, render, upload, or change any narration, captions, layout, grid count or topic. "
-            "Use built-in imagegen EDIT exactly ONCE on the attached original storyboard. "
+            "Use built-in imagegen EDIT exactly ONCE on the attached original storyboard. " + scope +
             "Change only the panels identified in the final audit below; preserve every unaffected panel, "
             "object identity, grid boundary, before/after state and safety condition. Read "
             f"{run_dir / 'approved.json'} for the exact actions. "
@@ -606,13 +731,17 @@ def repair_storyboard(root: Path, run_dir: Path, day_dir: Path, audit: dict, att
             "No downloaded media, image API, code-drawn substitutes, generated letters or logos. "
             "Keep the original whole-canvas dimensions, aspect ratio, and grid, including portrait 3:4 photo grids; "
             "width must remain at least 768, height at least 1152, and height/width at least 1.25. "
-            f"Save the edited image to {output}, preserving storyboard.png. Inspect the actual corrected panels. "
+            f"Save the edited image to {output}, preserving {storyboard.name}. Inspect the actual corrected panels. "
             "Return ONLY JSON: status:ok|failed, built_in_imagegen_edit_called:boolean, saved_path, "
             "targeted_scenes, failure_reason if failed. CORRECTION PLAN: "
             + json.dumps(correction_feedback("visual", audit), ensure_ascii=False)
         )
         call_codex(root, run_dir, stage, prompt, image=storyboard, deadline=deadline)
     result = parse_json_response(receipt)
+    if result.get("built_in_imagegen_edit_called") is True and not output.is_file():
+        recovered = recover_generated_image(root, run_dir / f"{stage}.log", output)
+        if recovered:
+            result = {**result, "runner_recovered_from": str(recovered)}
     if result.get("built_in_imagegen_edit_called") is not True or not output.is_file():
         raise WorkflowSkipped("targeted ImageGen repair failed: " + str(result.get("failure_reason", "no verified edit")))
     # A saved edit with reported visual concerns still needs the independent final audit.
@@ -624,7 +753,8 @@ def repair_storyboard(root: Path, run_dir: Path, day_dir: Path, audit: dict, att
         raise WorkflowSkipped("targeted ImageGen repair is below the minimum image dimensions")
     shutil.copy2(output, storyboard)
     digest = validate_new_storyboard(storyboard, day_dir, root)
-    atomic_json(run_dir / f"visual-repair-{attempt}-receipt.json", {**result, "sha256": digest})
+    suffix = stage.removeprefix(f"developer-visual-repair-{attempt}")
+    atomic_json(run_dir / f"visual-repair-{attempt}{suffix}-receipt.json", {**result, "sha256": digest})
 
 
 def make_render_contact_sheet(video_path: Path, day_dir: Path, metadata: dict[str, Any]) -> Path:
@@ -665,6 +795,30 @@ def make_render_contact_sheet(video_path: Path, day_dir: Path, metadata: dict[st
     return output
 
 
+def add_topic_memory(prompts: dict[str, str], root: Path, day_dir: Path, now: datetime) -> None:
+    """Append the runner-built history (and the carried-over candidate pool for discovery)."""
+    history = format_history_index(root, day_dir)
+    for name in ("main_draft", "review", "main_audit"):
+        prompts[name] += history
+    balance = format_balance(root, day_dir)
+    for name in ("main_draft", "review"):
+        prompts[name] += balance
+    pool = format_pool(root, now)
+    if pool:
+        prompts["main_draft"] += pool
+
+
+def update_pool_selection(root: Path, run_dir: Path, status: str, release: str, reason: str) -> None:
+    path = run_dir / "pool-selection.json"
+    if not path.is_file():
+        return
+    try:
+        key = json.loads(path.read_text(encoding="utf-8")).get("key")
+    except ValueError:
+        return
+    mark_pool(root, key, status, release, reason, now_kst())
+
+
 def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> dict[str, str]:
     date_text = day.isoformat()
     season = season_for(day)
@@ -676,9 +830,9 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "Write Korean artifacts as UTF-8. Before piping Korean Python source in PowerShell, set $OutputEncoding to UTF-8; "
         "read saved JSON/text back to check that Korean characters were not replaced by question marks.\n"
         f"Release: {release_key(day, slot)} for {publish_clock(slot)} KST. "
-        "Create one distinct video for this release. Other releases on this same date count as history; "
-        f"exclude only this release's own content file from comparison: {day_dir / 'content.json'}. "
-        "Also compare any review samples under work/previews/*/content.json. "
+        "Create one distinct video for this release. Content-level history is the HISTORY INDEX appended by the runner: "
+        "uploaded releases (including another release on this same date once uploaded), samples and previews the user saw, "
+        f"and the user's recorded rejections. It already excludes this release's own folder: {day_dir}. "
         f"Work only inside this project folder: {ROOT}. For Korean narration, the only permitted "
         f"parent-folder writing reference is the repository-local im-not-ai skill at {narration_skill} "
         "and its bundled references. Keep all generated output inside this project folder. "
@@ -718,7 +872,9 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "pass; humanization must preserve the draft's facts and claims. Keep style diagnostics and summary "
         "comments out of spoken_script, scene narration, captions, and the required JSON response.\n"
         "DISCOVERY RECOVERY: Read recent work/research/*.json rejection records. Do not repeat failed "
-        "candidate searches without new evidence; expand to new actions and creators. A supported useful "
+        "candidate searches without new evidence; expand to new actions and creators. Those research records "
+        "are search memory, not content history: an automatic draft that never reached the user does not make "
+        "a topic a duplicate. A supported useful "
         "candidate must not be rejected for ESTIMATED short runtime before writing a complete reproducible "
         "draft. Score watch-worthiness on its concrete result, not runtime. Actual Edge TTS duration is "
         "measured during approval. Add only missing operational instructions, then independently re-review; "
@@ -752,15 +908,22 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "Introduce applicability and important exceptions before the affected action, not as an unrelated ending. "
         "Avoid tips whose jargon or exceptions cannot be explained clearly within the time limit. "
         "Avoid topics whose correctness depends on tiny exact care symbols, icons, or printed labels in generated artwork. "
-        "Every scene needs visual_action describing the same object, state, and action as the narration. "
-        "Captions must communicate the action and its conditions without sound, rather than isolated keywords. "
+        "Every scene needs visual_action describing the same object, state, and action as the narration, "
+        "as one clear moment that a single photo can show. "
+        "The renderer shows the narration itself as speech-timed subtitles, so the viewer can follow without sound. "
+        "Each scene's caption is a one-line summary of that scene's action and condition for reviewers and the image "
+        "developer; it is not rendered on screen. "
         "The hook is a short screen headline (roughly 25 Korean characters or less), not the full opening narration; "
         "it must fit two lines at 43px/632px. Each scene also needs a short heading identifying that action or state, "
-        "fitting two lines at 43px/632px. Captions must fit four lines at 32px/632px. Text overflow fails rendering; "
-        "never truncate a sentence or solve overflow by omitting a necessary condition. When crowded, split "
-        "the explanation into more scenes first, then shorten captions naturally. Set storyboard_grid to two "
-        "columns for up to eight scenes, otherwise three columns, and ceil(scene_count/columns) rows (integers), "
-        "one distinct panel per scene. Do not fix the scene count to the sample's twelve.\n"
+        "fitting two lines at 43px/632px. Text overflow fails rendering; never truncate a heading or solve overflow "
+        "by omitting a necessary condition. Use 2 to 12 scenes sized to the explanation (usually 6 to 8). "
+        "The runner sets storyboard_grid itself: pictures are generated as portrait sheets of four 3:4 photo cells "
+        "(2x2), one distinct photo per scene. Do not fix the scene count to the sample's twelve.\n"
+    )
+    candidate_pool_schema = (
+        '[{"topic":"...","field":"...","format":"reuse|repair|technique|digital|decision","action":"...","payoff":"...",'
+        '"scores":{"problem_relevance":4,"practical_payoff":4,"surprise":4,"watch_worthiness":4},'
+        '"evidence":["https://..."],"status":"selected|eligible|rejected","reason":"..."}]'
     )
     plan_schema = (
         '{"date":"YYYY-MM-DD","season":"봄|여름|가을|겨울",'
@@ -770,11 +933,12 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         '"viewer_value":{"common_approach":"...","better_decision":"...","why_it_matters":"...","new_insight":"...",'
         '"decision_points":[{"when":"...","do":"...","result":"..."}'
         ']},'
+        '"format":"reuse|repair|technique|digital|decision",'
         '"hook":"...","title":"... #Shorts",'
         '"description":"...","spoken_script":"complete continuous narration",'
-        '"storyboard_grid":{"columns":2,"rows":3},'
-        '"scenes":[{"heading":"short action headline","narration":"...","caption":"...","visual_action":"..."}],'
-        '"sources":[{"title":"...","url":"https://...","claim_supported":"..."}]}'
+        '"scenes":[{"heading":"short action headline","narration":"...","caption":"one-line scene summary","visual_action":"..."}],'
+        '"sources":[{"title":"...","url":"https://...","claim_supported":"..."}],'
+        '"candidate_pool":' + candidate_pool_schema + '}'
     )
     return {
         "main_draft": common + (
@@ -791,12 +955,12 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "count copied or syndicated pages as independent sources. If no seasonal tip is both well-supported and genuinely useful, switch "
             "to a season-neutral everyday-life tip from any eligible field and state why in fallback_reason; do not force seasonality. "
             "A sourced seasonal fact alone does not make a useful Short. "
-            "Review work/sample/metadata.json and previous work/daily/*/content.json for content-level repetition. "
+            "Check content-level repetition against the HISTORY INDEX appended below instead of opening every past file. "
             "Before choosing, compare at least three candidate tips from materially different fields in TOPIC SCOPE. "
             "Include at least one candidate outside clothing, cleaning and home care in that comparison; "
             "record the actual action, concrete payoff and evidence-based rejection or selection for each. "
-            "Choose the strongest supported result, without a publication quota by category. Identify recent uploaded releases by their "
-            "work/daily/*/upload.json receipts and read those releases' content.json files; skipped drafts do not count. "
+            "Choose the strongest supported result, without a publication quota by category. The HISTORY INDEX lists the "
+            "uploaded releases (for the food-streak check, read their content.json when needed); skipped drafts do not count. "
             "Also inspect at least five already-published practical everyday-tip posts/videos from at least three creators across those fields, "
             "using creator channels, short-form posts, forums, and practical blogs as idea-discovery sources, not only "
             "institutional pages. Discover distinct candidates through their actual content before choosing a "
@@ -823,12 +987,23 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "the intended viewer encounters a recognizable problem with meaningful regularity, or routinely meets a "
             "situation where a verified hidden fact would help them avoid a meaningful loss or gain a concrete benefit; "
             "state who, when, and the evidence without inventing audience statistics. For the underknown-benefit path, "
-            "lack of complaints is not evidence against the topic, but novelty alone is not evidence for it. Payoff means "
-            "the changed action materially saves time, "
-            "money, effort, or prevents a common failure; routine maintenance with a minor benefit scores below 4. "
-            "Surprise means a specific, independently verified fact overturns a recognizable common assumption "
-            "and changes what the viewer does; a seasonal reminder, precise number, narrow exception, or manual "
-            "instruction alone scores below 4. State the common assumption, counter-evidence, and changed action. "
+            "lack of complaints is not evidence against the topic, but novelty alone is not evidence for it. "
+            "For a low-risk reuse, substitute or repair technique, relevance can rest on two independent signals that the "
+            "everyday situation or item is common plus evidence that the technique works. Payoff means a concrete result "
+            "the viewer can name: time, money, effort or waste saved, a purchase or repair-shop trip avoided, a discarded "
+            "item put back to use, a hard-to-reach job done, or a common failure prevented; routine maintenance with a "
+            "minor benefit scores below 4. "
+            "Surprise (novelty) means the viewer is unlikely to already do this, through either path: (a) a specific, "
+            "independently verified fact overturns a recognizable common assumption and changes what the viewer does "
+            "(state the assumption, counter-evidence and changed action); or (b) an unexpected, demonstrable technique "
+            "with a visible result in any field: a cooking or ingredient-prep method, a quick repair that avoids a shop, "
+            "a digital or software shortcut, a travel or outdoor fix, a shortcut that removes disassembly or repeated "
+            "work, or a new use for an item that would be thrown away. The accepted cases in EDITORIAL_BRIEF only "
+            "illustrate the expected level; they are already published. Never choose them or a close variant of them "
+            "or of any HISTORY INDEX entry: the same object or material used again for a similar job (another paper-tube "
+            "or bottle nozzle, another lid or container turned into a holder, another worn glove or garment cut into a "
+            "tool) is a variant even with a new setting. A seasonal reminder, precise number, narrow exception, "
+            "manual instruction, or familiar chore alone scores below 4. "
             "Watch-worthiness means the viewer can name a reason to stop scrolling and keep watching beyond "
             "general curiosity. Explain the four scores and compare at least three candidates in category_choice_reason. "
             "Do not select a niche seasonal fact merely because it is easy to source. If none score 4 on all axes, "
@@ -837,6 +1012,10 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "more in a row are food, prefer an equally useful and well-sourced non-food tip. This is a soft preference, "
             "never a reason to use weak advice. Food is still allowed when non-food candidates lack value, evidence, "
             "or clear visuals. Record the compared categories and concrete selection reason in category_choice_reason. "
+            "Classify every candidate and the plan with one format: reuse (a new job for an existing or discarded item), "
+            "repair, technique (a method or shortcut for a task, including food preparation), digital, or decision "
+            "(a verified fact that changes a choice). Apply the FORMAT BALANCE preference appended by the runner the same "
+            "way as the food preference. "
             "Avoid repeating the same main practical takeaway and action, or substantially the same solution sequence and hook. "
             "Before writing, identify the ordinary approach, the specific better decision a viewer can make, "
             "and why that difference matters in viewer_value. "
@@ -846,8 +1025,8 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "a text claim alone cannot establish an unfamiliar construction. If no clear, physically consistent panel sequence is available, "
             "choose a comparably useful candidate with a demonstrable result before drafting or spending ImageGen calls. "
             "Prefer clarity among equally useful topics; never replace the usefulness/novelty standard with ease of drawing. "
-            "The better decision must include a sourced, non-obvious condition, threshold, exception, or technique "
-            "that materially changes what the viewer does. "
+            "The better decision must include a sourced, non-obvious condition, threshold, exception, or a demonstrated "
+            "repurpose, substitute, repair or shortcut technique that materially changes what the viewer does. "
             "Write new_insight as the one-sentence takeaway a viewer is unlikely to know already. Reject an idea "
             "if that sentence reduces to common advice when numbers, jargon, and background explanation are removed. "
             "A surprising detail does not rescue an obvious core action. Choose a genuinely different decision, "
@@ -883,8 +1062,14 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "monetization reviews are separate from copyright: paraphrasing or adding AI visuals alone is not "
             "enough; each video needs substantial original educational value and must not be a lightly varied "
             "mass-produced template. "
-            "Do not render source URLs into the video. If no eligible topic is found, return "
-            '{"status":"no_eligible_topic","reason":"specific candidate rejection summary"} '
+            "Do not render source URLs into the video. "
+            "In either output include candidate_pool: every candidate you compared (at least three), each with topic, "
+            "field, action, payoff, integer scores for problem_relevance, practical_payoff, surprise and watch_worthiness, "
+            "evidence (HTTPS URLs you actually read), status and reason. Use status selected for the drafted topic, "
+            "eligible for a candidate that scored at least 4 on every axis but was not drafted, and rejected otherwise. "
+            "The runner keeps eligible candidates for the next candidate or release. If no eligible topic is found, return "
+            '{"status":"no_eligible_topic","reason":"specific candidate rejection summary","candidate_pool":'
+            + candidate_pool_schema + "} "
             "instead of an empty daily plan. Otherwise output ONLY one JSON object following this schema:\n"
             + plan_schema
         ),
@@ -905,25 +1090,32 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "in category_choice_reason: two independent viewer-side signals for a recognized problem, or two independent "
             "signals that validate a common everyday situation plus credible evidence for its consequential hidden effect "
             "or benefit. Include source links/titles and identify audience, trigger, changed action, and payoff; do not "
-            "invent complaints or prevalence. Anecdotes can establish an experience, not a general fix. Novelty 4+ requires "
-            "a common assumption, independent counter-evidence, and a changed action. If the main "
+            "invent complaints or prevalence. Anecdotes can establish an experience, not a general fix. Surprise/novelty 4+ "
+            "requires either a common assumption with independent counter-evidence and a changed action, or an unexpected, "
+            "demonstrable repurpose, substitute, repair or shortcut technique with a visible result, as defined in the "
+            "main-draft criteria. EDITORIAL_BRIEF cases are level references only: fail originality_pass for one of them "
+            "or for a close variant of them or of a HISTORY INDEX entry (the same object or material used again for a "
+            "similar job). If the main "
             "answer is merely to read a label/manual or follow routine instructions, fail novelty and usefulness regardless "
             "of polished wording, source count, or the main session's scores. "
             "Compare the main practical takeaway, recommended action, solution sequence, "
-            "and hook against work/sample/metadata.json and previous work/daily/*/content.json. Set originality_pass=true "
+            "and hook against the HISTORY INDEX appended below. Set originality_pass=true "
             "when the practical tip and angle are materially different; explain the closest match if false. "
             "Check category_choice_reason against recent uploaded releases. Set category_balance_pass=true only if "
             "the draft compared at least three materially different fields in TOPIC SCOPE, including at least one "
             "candidate outside clothing, cleaning and home care, with concrete actions, payoffs and rejection/selection reasons. "
             "Cooking, ingredient preparation, digital workflows, travel and outdoor tips are eligible on the same merit basis. "
             "Also check that it considered credible non-food alternatives and preferred one after a food streak when equally useful, "
-            "or explains specifically why food was the stronger supported and visualizable choice. Do not impose a hard quota. "
+            "or explains specifically why food was the stronger supported and visualizable choice. Apply the FORMAT BALANCE "
+            "preference appended by the runner in the same way: after a format streak, the draft must have preferred an "
+            "equally strong candidate of another format or explain why the streak format was clearly stronger. "
+            "Do not impose a hard quota. "
             "Also reject a candidate whose category_choice_reason ignores practical problem frequency, concrete "
             "payoff, or visual proof when a stronger well-supported candidate was available. "
             "Separately set usefulness_pass=true only if viewer_value identifies a credible, sourced, "
             "non-obvious decision that changes an ordinary viewer's action and the scenes sized to the explanation actually teach it. "
-            "Independently set novelty_pass=true only if new_insight states a specific, sourced decision or exception "
-            "that a typical viewer is unlikely to know, the decision changes an action, and it survives removing "
+            "Independently set novelty_pass=true only if new_insight states a specific, sourced decision, exception "
+            "or demonstrable technique that a typical viewer is unlikely to know, the decision changes an action, and it survives removing "
             "numbers, jargon, and decorative explanation. Judge the MAIN takeaway, not a small detail. "
             "If the takeaway is routine advice, fail novelty even when the technique is useful or the sources are sound. "
             "Set density_pass=true only if the final spoken script teaches every recorded decision_point, "
@@ -942,9 +1134,11 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "Reject translation-like or bureaucratic wording, stiff written endings, unexplained acronyms, sentences that carry several ideas, "
             "and transitions that sound assembled from separate captions. Give a specific naturalness_reason and quote any phrase that needs repair. "
             "Independently rate problem_relevance_score, practical_payoff_score, surprise_score, and "
-            "watch_worthiness_score as integers from 1 to 5. A 4 means a clearly recognizable viewer problem, "
-            "a meaningful result, a non-obvious evidence-backed action change, and a concrete reason to keep "
+            "watch_worthiness_score as integers from 1 to 5, using the same definitions as the main-draft criteria. "
+            "A 4 means a clearly recognizable viewer problem or common situation, a concrete result, a non-obvious "
+            "evidence-backed action change or demonstrable technique, and a concrete reason to keep "
             "watching. A 3 or lower on ANY axis rejects the idea even if sources and narration are strong. "
+            "This review is the authoritative quality decision; the final audit checks that the video delivers it. "
             "Do not give high scores for niche hobby maintenance, routine reminders, minor convenience gains, "
             "or an interesting fact that does not change the viewer's action. Explain each rating specifically "
             "in problem_relevance_reason, practical_payoff_reason, surprise_reason, and watch_worthiness_reason; "
@@ -996,17 +1190,17 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             f"Read the draft and review files from disk: {run_dir / 'draft.json'} and {run_dir / 'review.json'}.\n"
         ),
         "developer_image": common + (
-            "ROLE: DEVELOPER SESSION — make only today's new visual asset from the approved plan. "
-            "Invoke the built-in `$imagegen` skill exactly once. Create one original high-resolution "
-            "portrait storyboard with distinct, photorealistic panels matching the approved "
-            "script: use the approved storyboard_grid columns and rows, one panel per scene in row-major order. "
-            "Set the WHOLE-CANVAS generation target to portrait 3:4, e.g. 1536x2048, regardless of row count. "
-            "Divide that canvas into the approved columns and rows; individual cells need not be square or 9:16. "
+            "ROLE: DEVELOPER SESSION — make only ONE storyboard sheet of today's new visual asset from the approved plan. "
+            "Invoke the built-in `$imagegen` skill exactly once for this sheet. Create one original high-resolution "
+            "portrait sheet of distinct, photorealistic panels matching the approved script. "
+            "Set the WHOLE-CANVAS generation target to portrait 3:4, e.g. 1536x2048, and divide it into a 2x2 grid of "
+            "four equal portrait 3:4 cells separated by thin straight white gutters. Each cell is one scene photo, "
+            "in row-major order, exactly as listed in the SHEET TASK below. "
             "This whole-canvas target overrides canvas/per-cell ratios embedded in the plan's visual_action, "
-            "while preserving its approved grid count and scene content. Final MP4 size is separate from atlas cell size. "
+            "while preserving the scene content. Each cell becomes the large photo of one scene in the vertical video. "
             "The saved image must be at least 768px wide, 1152px tall, and 1.25 times taller than wide. "
             "Named canvas pixel dimensions are examples, not exact-size failure criteria; verify the actual grid and minimum thresholds. "
-            "Unused cells in the last row must be blank. Keep important subjects centered and fully visible. "
+            "Unused cells must be plain white. Keep important subjects centered and fully visible inside each cell. "
             "Show hands, tools, direction of movement, and the completed state clearly whenever a scene describes them. "
             "When cleaning a sharp tool, the supporting hand holds only the handle; no bare finger may touch "
             "any metal blade part, including the heel near the pivot. Keep thick cloth between the wiping hand and blade. "
@@ -1023,7 +1217,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "a soaking scene must show water above and covering the entire soil mass while leaves remain above water). "
             "Do not substitute a partial, nearby, or ambiguous state for the specified result. Do not show a prohibited "
             "action or a product being applied before its test. "
-            "Save it exactly to this path, inside the project: " + str(day_dir / "storyboard.png") + ". "
+            "Save it exactly to the path named in the SHEET TASK, inside the project folder " + str(day_dir) + ". "
             "Do not call an image API or substitute code-drawn/downloaded images. If ImageGen is unavailable "
             "or cannot save the file, report failure and stop. Inspect the saved dimensions before reporting status=ok. "
             "Read the approved plan from disk at "
@@ -1039,7 +1233,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "relationships, and the on-screen AI 재현 label. A large diagram or cartoon replacing the practical work "
             "fails scenes_match_plan; misleading synthetic test evidence fails no_visual_defects. Check every scene heading too. "
             "approved plan, content.json, " + str(run_dir / "review.json") + ", and metadata.json. Compare the practical takeaway and action "
-            "with work/sample/metadata.json and previous work/daily/*/content.json. An overlapping object "
+            "with the HISTORY INDEX appended below. An overlapping object "
             "alone does not prove the advice is duplicated; "
             "Set history_distinct=true when the actionable tip and angle are materially different; set it false "
             "when the practical advice materially repeats. "
@@ -1057,16 +1251,17 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "Set spoken_korean_valid=true only after reading the complete narration aloud: it must sound like natural everyday Korean, "
             "not translated or bureaucratic prose, and contain no stiff clauses, unexplained acronyms, or awkward caption-to-caption joins. "
             "Reconstruct the instruction as a first-time viewer without using the description to fill gaps. "
-            "Compare EVERY visible hook/caption word with the expected text: a readable but incomplete sentence "
+            "Compare EVERY visible hook, heading and subtitle word with the expected text; subtitles reproduce the scene "
+            "narration in speech-timed pages (metadata.screen_text.subtitles). A readable but incomplete sentence "
             "still fails captions_readable. Check that each picture demonstrates that scene's visual_action, "
             "including wet/dry state and before/after order. Do not simply repeat the earlier approval. "
             "Confirm the script matches the "
             "approved plan, source evidence is present, seasonal choice or fallback is justified, and metadata "
             "says 720x1280, audio present, and duration between 65 and 90 seconds. "
-            "Set viewer_pull_valid=true only if the final video itself earns all four scores in the independent "
-            "review (problem relevance, practical payoff, surprise, and watch-worthiness): each is at least 4/5, "
-            "and the video communicates the concrete payoff and unexpected action without relying on its description. "
-            "Fail it if a viewer could reasonably finish thinking 'I already knew this' or 'this does not matter to me.' "
+            "Set viewer_pull_valid=true only if the final video itself clearly communicates the approved concrete payoff "
+            "and the new action or technique without relying on its description. Topic selection and the four quality "
+            "scores were decided by the independent review; do not re-score the topic here. Fail viewer_pull_valid only "
+            "when the rendered narration or pictures lose, contradict or bury that payoff. "
             "For sources_verified, compare the approved source claims with the independent review at "
             + str(run_dir / "review.json") + ". A temporary failure to reopen a source already verified there is not evidence that "
             "the claim is false. Fail sources_verified if that review did not verify it, the approved plan "
@@ -1075,7 +1270,8 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "approved (boolean), checks (object of booleans containing plan_matches_content, sources_verified, "
             "season_decision_valid, history_distinct, viewer_value_valid, viewer_pull_valid, novelty_valid, density_valid, narration_flow_valid, spoken_korean_valid, "
             "scenes_match_plan, captions_readable, no_visual_defects, "
-            "dimensions_valid, audio_present, and duration_valid), issues (array), and summary (string).\n\n"
+            "dimensions_valid, audio_present, and duration_valid), failed_scenes (array of 1-based scene numbers whose "
+            "picture fails; empty when none), issues (array), and summary (string).\n\n"
             "Read these files from disk before auditing: "
             f"{run_dir / 'approved.json'}, {day_dir / 'content.json'}, {run_dir / 'review.json'}, "
             f"{run_dir / 'imagegen-receipt.json'}, and {day_dir / 'metadata.json'}. "
@@ -1108,6 +1304,7 @@ def refine_editorial_plan(plan, day, root, run_dir, prompts, deadline, *, check_
     """Repair text/scene layout before ImageGen, then independently review the final wording."""
     from render_daily import validate_layout
 
+    plan = normalize_storyboard_grid(plan)
     marker = run_dir / "editorial-ready.json"
     signature = lambda value: hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
     cached = json.loads(marker.read_text(encoding="utf-8")) if marker.exists() else {}
@@ -1166,6 +1363,12 @@ def refine_editorial_plan(plan, day, root, run_dir, prompts, deadline, *, check_
             repaired = call_codex(root, run_dir, f"main-refine-{attempt + 1}", repair_prompt,
                                   web_search=True, deadline=deadline)
             revised = parse_json_response(repaired)
+            refusal = plan_rejection(revised)
+            if refusal:
+                # A refusal is the session's verdict on this candidate, not a malformed plan. Validating it
+                # as a plan once reported "date does not match" and spent another repair call (2026-11-21 pm).
+                raise WorkflowSkipped(f"editorial repair attempts exhausted: revision rejected the candidate: {refusal}")
+            revised = normalize_storyboard_grid(revised)
             if revised == plan:
                 raise WorkflowSkipped("editorial repair attempts exhausted: revision made no change")
             plan = revised
@@ -1271,17 +1474,46 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
     )
     prompts["developer_image"] += directed
     prompts["main_audit"] += directed
-    image_result = run_dir / "developer-image.json"
-    if not image_result.is_file():
-        image_result = call_codex(root, run_dir, "developer-image", prompts["developer_image"], deadline=deadline)
-    image_receipt = parse_json_response(image_result)
-    if image_receipt.get("built_in_imagegen_called") is not True:
-        detail = image_receipt.get("failure_reason") or image_receipt.get("reason")
-        raise WorkflowSkipped("developer ImageGen failed: " + str(detail) if detail else
-                              "developer session did not confirm one successful built-in ImageGen call")
-    storyboard = day_dir / "storyboard.png"
-    # A valid saved image with visual concerns still needs independent audit and bounded repair.
-    image_hash = validate_new_storyboard(storyboard, day_dir, root)
+    scene_count = len(approved["scenes"])
+    sheets = storyboard_sheets(day_dir, scene_count)
+    sheet_receipts = []
+    for number, sheet in enumerate(sheets, start=1):
+        stage = f"developer-image-{number}"
+        image_result = run_dir / f"{stage}.json"
+        if not image_result.is_file():
+            indices = sheet_scene_indices(scene_count, number)
+            blank = PANELS_PER_SHEET - len(indices)
+            task = (f"\nSHEET TASK: sheet {number} of {len(sheets)}. Its cells, in row-major order, show scenes "
+                    f"{indices[0] + 1}-{indices[-1] + 1} of approved.json"
+                    + (f"; the remaining {blank} cell(s) stay plain white" if blank else "")
+                    + f". Save the image exactly to {sheet}.")
+            if number > 1:
+                task += (" The attached image is sheet 1 of this same video: keep the same objects, materials, hands, "
+                         "clothing, lighting and background so all scenes look continuous. Do not copy its panels.")
+            image_result = call_codex(root, run_dir, stage, prompts["developer_image"] + task,
+                                      image=sheets[0] if number > 1 else None, deadline=deadline)
+        receipt = parse_json_response(image_result)
+        if receipt.get("built_in_imagegen_called") is not True:
+            detail = receipt.get("failure_reason") or receipt.get("reason")
+            raise WorkflowSkipped(f"developer ImageGen failed on sheet {number}: " + str(detail) if detail else
+                                  f"developer session did not confirm a built-in ImageGen call for sheet {number}")
+        if not sheet.is_file():
+            recovered = recover_generated_image(root, run_dir / f"{stage}.log", sheet)
+            if recovered:
+                receipt = {**receipt, "status": "failed", "runner_recovered_from": str(recovered),
+                           "failure_reason": "The session generated the sheet but its sandbox could not copy it; "
+                                             "the runner copied the generated file. Panels were not self-checked."}
+                atomic_json(run_dir / f"{stage}-recovered.json", receipt)
+        # A valid saved image with visual concerns still needs independent audit and bounded repair.
+        sheet_receipts.append({**receipt, "sheet": number, "sha256": validate_new_storyboard(sheet, day_dir, root)})
+    concerns = [f"sheet {item['sheet']}: {item['failure_reason']}" for item in sheet_receipts
+                if item.get("status") != "ok" and item.get("failure_reason")]
+    image_receipt = {"built_in_imagegen_called": True,
+                     "status": "failed" if any(item.get("status") != "ok" for item in sheet_receipts) else "ok",
+                     "sheets": sheet_receipts}
+    if concerns:
+        image_receipt["failure_reason"] = "; ".join(concerns)
+    image_hash = storyboard_digest(sheets)
     atomic_json(run_dir / "imagegen-receipt.json", {**image_receipt, "sha256": image_hash})
 
     content = dict(approved)
@@ -1290,7 +1522,7 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
     atomic_json(day_dir / "content.json", content)
     video_path = day_dir / f"life-tip-{day.isoformat()}.mp4"
     render_marker = day_dir / "render-ready.json"
-    render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + storyboard.read_bytes()).hexdigest()
+    render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + image_hash.encode()).hexdigest()
     cached_render = json.loads(render_marker.read_text(encoding="utf-8")) if render_marker.exists() else {}
     render_valid = (cached_render.get("input_sha256") == render_identity and video_path.exists()
                     and cached_render.get("full_decode_verified") is True
@@ -1368,8 +1600,8 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
             if not record_failure(run_dir, "visual", audit, image_hash):
                 raise FinalReviewRejected("visual repair repeated the same failed state")
             previous_image_hash = image_hash
-            repair_storyboard(root, run_dir, day_dir, audit, repair_attempt + 1, deadline)
-            image_hash = hashlib.sha256(storyboard.read_bytes()).hexdigest()
+            repair_storyboard(root, run_dir, day_dir, audit, repair_attempt + 1, deadline, scene_count=scene_count)
+            image_hash = storyboard_digest(sheets)
             if image_hash == previous_image_hash:
                 raise FinalReviewRejected("visual repair made no change to the storyboard")
             render = subprocess.run(
@@ -1382,7 +1614,7 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
             if render.returncode:
                 raise WorkflowSkipped("visual repair could not be rendered: " + (render.stderr or render.stdout)[-800:])
             video_hash = hashlib.sha256(video_path.read_bytes()).hexdigest()
-            render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + storyboard.read_bytes()).hexdigest()
+            render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + image_hash.encode()).hexdigest()
             atomic_json(render_marker, {"input_sha256": render_identity, "video_sha256": video_hash, "full_decode_verified": True})
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             audit_contact_sheet = make_render_contact_sheet(video_path, day_dir, metadata)
@@ -1396,13 +1628,14 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
                 "Revise narration, captions, scene boundaries, or visual_action only when the existing "
                 "storyboard visibly supports the revised wording. Preserve verified facts, source conditions, "
                 "viewer value, and natural spoken flow. Never claim an action or result that the still panel "
-                "does not show. If it cannot be made accurate against storyboard.png, leave the plan unchanged "
+                "does not show. If it cannot be made accurate against the storyboard sheets, leave the plan unchanged "
                 "and state why; the release will be skipped. Do not generate another image."
             ),
         }
         atomic_json(run_dir / f"render-audit-feedback-{repair_attempt + 1}.json", feedback)
         repair_prompt = prompts["main_approve"] + (
-            "\nPOST-RENDER REVISION: Read approved.json, content.json, storyboard.png, and "
+            "\nPOST-RENDER REVISION: Read approved.json, content.json, the storyboard sheets "
+            f"({', '.join(path.name for path in sheets)}), and "
             f"render-audit-feedback-{repair_attempt + 1}.json. Return the complete corrected plan JSON. "
             "Only correct wording/scene mapping to match what the existing image visibly proves. "
             "Keep the existing scene count, panel order, and storyboard_grid unchanged. "
@@ -1413,6 +1646,10 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
             root, run_dir, f"main-postrender-refine-{repair_attempt + 1}", repair_prompt, deadline=deadline,
         )
         revised = parse_json_response(repaired_path)
+        refusal = plan_rejection(revised)
+        if refusal:
+            raise FinalReviewRejected(f"storyboard cannot support a safe editorial repair: {refusal}")
+        revised = normalize_storyboard_grid(revised)
         if revised == approved:
             issues = audit.get("issues", [])
             detail = "; ".join(str(item) for item in issues[:3]) if isinstance(issues, list) else str(issues)
@@ -1452,7 +1689,7 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
         if render.returncode:
             raise WorkflowSkipped("editorial repair could not be rendered: " + (render.stderr or render.stdout)[-800:])
         video_hash = hashlib.sha256(video_path.read_bytes()).hexdigest()
-        render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + storyboard.read_bytes()).hexdigest()
+        render_identity = hashlib.sha256(json.dumps(content, sort_keys=True).encode() + image_hash.encode()).hexdigest()
         atomic_json(render_marker, {"input_sha256": render_identity, "video_sha256": video_hash, "full_decode_verified": True})
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         audit_contact_sheet = make_render_contact_sheet(video_path, day_dir, metadata)
@@ -1513,14 +1750,15 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
             retry_instruction = (
                 "\nThis is a new candidate after a rejected topic, editorial plan, or final visual review. Choose a DIFFERENT topic, "
                 "with a different practical action, from all rejected topics below. Write a fresh script. "
-                "Do not invoke ImageGen during drafting, review, or approval; only the developer-image stage "
-                "may generate one storyboard for this candidate. Rejected candidates: "
+                "Do not invoke ImageGen during drafting, review, or approval; only the developer-image stages "
+                "may generate this candidate's storyboard sheets. Rejected candidates: "
                 + json.dumps(request["rejected_candidates"], ensure_ascii=False)
             )
             prompts["main_draft"] += retry_instruction
         if request.get("discovery_correction"):
             prompts["main_draft"] += "\nDISCOVERY CORRECTION PLAN: " + json.dumps(
                 request["discovery_correction"], ensure_ascii=False)
+        add_topic_memory(prompts, root, day_dir, current)
         try:
             preflight(root)
         except Exception as exc:
@@ -1536,6 +1774,9 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         if not draft_path.is_file():
             draft_path = call_codex(root, run_dir, "main-draft", prompts["main_draft"], web_search=True, deadline=deadline)
         draft = parse_json_response(draft_path)
+        selected_key = merge_draft_candidates(root, key, draft, now_kst())
+        if selected_key:
+            atomic_json(run_dir / "pool-selection.json", {"key": selected_key})
         if draft.get("status") == "no_eligible_topic" or (
             not any(draft.get(field) for field in ("hook", "title", "spoken_script", "scenes"))
             and draft.get("fallback_reason")
@@ -1545,6 +1786,7 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         if any(item.get("topic") == draft.get("topic") for item in request.get("rejected_candidates", [])
                if item.get("topic")):
             raise TopicSelectionRejected("discovery repeated a rejected topic without a new practical action")
+        draft = normalize_storyboard_grid(draft)
         atomic_json(run_dir / "draft.json", draft)
         cached_approval = run_dir / "main-approve.json"
         if cached_approval.exists():
@@ -1559,6 +1801,7 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         metadata = production["metadata"]
         video_path = production["video_path"]
         tiktok_copy = production["tiktok_copy"]
+        update_pool_selection(root, run_dir, "used", key, "final video approved")
         if render_only:
             return write_report(day, "rendered", "complete", "", {
                 "video": str(video_path), "tiktok_mp4": str(tiktok_copy),
@@ -1600,11 +1843,14 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
             "tiktok_mp4": str(tiktok_copy),
         }, root=root, slot=slot)
     except ImprovementLimitReached as exc:
+        # The topic itself was not judged; keep it available for a later release.
+        update_pool_selection(root, run_dir, "eligible", key, f"not finished: {exc}")
         prepare_next_candidate(request, str(exc), root, allow_next=False)
         atomic_json(request_file, request)
         return write_report(day, "cancelled", "improvement_limit", str(exc),
                             {"candidate_results": request.get("rejected_candidates", [])}, root=root, slot=slot)
     except FinalReviewRejected as exc:
+        update_pool_selection(root, run_dir, "rejected", key, str(exc))
         if prepare_next_candidate(request, str(exc), root):
             atomic_json(request_file, request)
             return process_request(request_file, root)
@@ -1619,6 +1865,7 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
                             {"candidate_attempts": 3, "candidate_results": failures,
                              "last_failure_stage": failures[-1]["stage"]}, root=root, slot=slot)
     except WorkflowSkipped as exc:
+        update_pool_selection(root, run_dir, "eligible", key, f"not finished: {exc}")
         return write_report(day, "skipped", "workflow", str(exc), root=root, slot=slot)
     except Exception as exc:
         reconciled = reconcile_report(day, root, slot)
@@ -1635,7 +1882,7 @@ def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: 
     plan_file = plan_file.resolve()
     if root.resolve() not in plan_file.parents:
         raise ValueError("the selected plan must be inside youtube_life_tips")
-    plan = parse_json_response(plan_file)
+    plan = normalize_storyboard_grid(parse_json_response(plan_file))
     validate_plan(plan, day)
     samples = (root / "work" / "samples").resolve()
     day_dir = output_dir.resolve() if output_dir else samples / f"{day}-manual-{uuid.uuid4().hex[:8]}"
@@ -1652,6 +1899,7 @@ def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: 
     atomic_json(run_dir / "draft.json", plan)
     validate_local_runtime(root)
     prompts = build_prompts(day, run_dir, day_dir, "manual")
+    add_topic_memory(prompts, root, day_dir, now_kst())
     if (run_dir / "approved.json").exists():
         plan = parse_json_response(run_dir / "approved.json")
     production = produce_reviewed_video(plan, day, "manual", root, run_dir, day_dir, prompts,
