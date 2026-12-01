@@ -850,9 +850,11 @@
     "date_kst": "2026-12-02",
     "slot": "pm",
     "release_key": "2026-12-02-pm",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "9d8f5275afd748c4b1478347a26b9b9d",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "ODOB9T-NFwo",
+    "privacy": "private",
     "publish_at": "2026-12-02T19:00:00+09:00"
   }
 }
