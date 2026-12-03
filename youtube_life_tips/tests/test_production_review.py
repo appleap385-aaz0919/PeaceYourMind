@@ -6,6 +6,7 @@ history that counted unpublished drafts, candidates lost between attempts, and s
 """
 
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -380,6 +381,288 @@ class StoryboardSheetTests(unittest.TestCase):
                 self.assertEqual(edited.getpixel((10, 10)), (0, 128, 0))
             self.assertTrue((day_dir / "repairs/before-visual-1/storyboard-2.png").exists())
             self.assertTrue((run_dir / "visual-repair-1-s2-receipt.json").exists())
+
+
+class SessionReadingTests(unittest.TestCase):
+    def test_sessions_read_the_short_rules_not_the_incident_history(self):
+        """12-03: every review and audit read the 45 KB incident log and resent it each command (500-800k tokens)."""
+        day = date(2026, 12, 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prompts = m.build_prompts(day, root / "run", root / "day")
+        for role in ("main_draft", "review", "main_audit", "developer_image"):
+            self.assertIn("PRODUCTION_RULES.md", prompts[role])
+            self.assertIn("Do not read PRODUCTION_FAILURES.md", prompts[role])
+        rules = m.ROOT / "PRODUCTION_RULES.md"
+        # A gate, not a style limit: growing this file back into a history log brings the token cost back.
+        self.assertLess(rules.stat().st_size, 8000)
+
+
+class DiscoveryMemoryTests(unittest.TestCase):
+    def test_discovery_gets_a_short_rejection_summary_instead_of_raw_research_files(self):
+        """11-17~12-03: discovery read work/research/*.json raw (stale rejection files and the 89 KB pool)."""
+        now = datetime(2026, 12, 3, 15, tzinfo=m.KST)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pool = {
+                "a": {"topic": "귤 상자 선별", "status": "rejected", "reason": "실익 " * 200,
+                      "updated_at_kst": (now - timedelta(days=1)).isoformat()},
+                "b": {"topic": "오래된 반려", "status": "rejected", "reason": "old",
+                      "updated_at_kst": (now - timedelta(days=40)).isoformat()},
+                "c": {"topic": "쓸 만한 후보", "status": "eligible", "reason": "ok",
+                      "updated_at_kst": now.isoformat()},
+            }
+            atomic_json(memory.pool_path(root), pool)
+            text = memory.format_recent_rejections(root, now)
+            self.assertIn("귤 상자 선별", text)
+            self.assertNotIn("오래된 반려", text)
+            self.assertNotIn("쓸 만한 후보", text)
+            self.assertLess(len(text.splitlines()[-1]), 160)
+            prompts = m.build_prompts(date(2026, 12, 3), root / "run", root / "day")
+        self.assertIn("Do not read files under work/research/", prompts["main_draft"])
+        self.assertNotIn("Read recent work/research/*.json", prompts["main_draft"])
+
+
+class PlanFieldGateTests(unittest.TestCase):
+    def plan(self, **changes):
+        plan = {"spoken_script": "이 테이프는 다이소에서 살 수 있어요. 단을 접어요.", "format": "repair",
+                "materials": [{"item": "다리미", "at_home": True},
+                              {"item": "다림질용 수선 테이프", "at_home": False, "where_to_get": "다이소",
+                               "said_in_narration": "이 테이프는 다이소에서 살 수 있어요."}]}
+        plan.update(changes)
+        return plan
+
+    def test_an_item_a_household_may_lack_must_come_with_where_to_get_it_in_the_narration(self):
+        """12-03: the user hid the hem-tape video because it never said where to buy the tape."""
+        m.validate_materials(self.plan())
+        missing_line = self.plan(spoken_script="단을 접어요.")
+        with self.assertRaisesRegex(ValueError, "where to get"):
+            m.validate_materials(missing_line)
+        no_store = self.plan()
+        no_store["materials"][1]["where_to_get"] = ""
+        with self.assertRaisesRegex(ValueError, "where viewers can get"):
+            m.validate_materials(no_store)
+        with self.assertRaisesRegex(ValueError, "materials"):
+            m.validate_materials(self.plan(materials=[]))
+        m.validate_materials(self.plan(spoken_script="단을 접어요.", materials=[{"item": "다리미", "at_home": True}]))
+
+    def test_a_revision_that_drops_owned_fields_gets_them_back(self):
+        """hem-tape-5 and -14: the editorial revision returned the plan without format, status and user_feedback."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp)
+            plan = {"date": "2026-12-03", "title": "t", "spoken_script": "a b", "format": "repair",
+                    "status": "approved_by_user", "user_feedback": "메모",
+                    "scenes": [{"narration": "a", "caption": "a", "visual_action": "a"},
+                               {"narration": "b", "caption": "b", "visual_action": "b"}]}
+            revised = {key: value for key, value in plan.items() if key not in m.OWNED_PLAN_FIELDS}
+            revised["scenes"] = [dict(scene) for scene in plan["scenes"]]
+            revised["scenes"][1]["narration"] = "b2"
+
+            def stage(_root, run_dir_, name, _prompt, **_kwargs):
+                path = run_dir_ / f"{name}.json"
+                if name == "final-review-0":
+                    atomic_json(path, {"approved": False})
+                elif name == "main-refine-1":
+                    atomic_json(path, revised)
+                else:
+                    atomic_json(path, valid_review(2))
+                return path
+
+            with patch.object(m, "call_codex", side_effect=stage), patch.object(m, "validate_plan"), \
+                    patch("render_daily.validate_layout"):
+                approved = m.refine_editorial_plan(plan, date(2026, 12, 3), run_dir, run_dir,
+                                                   {"review": "review", "main_approve": "repair"}, None)
+            self.assertEqual(approved["scenes"][1]["narration"], "b2")
+            self.assertEqual((approved["format"], approved["status"], approved["user_feedback"]),
+                             ("repair", "approved_by_user", "메모"))
+
+    def test_plan_without_a_recorded_format_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "format"):
+            with patch.object(m, "validate_script"):
+                plan = {"date": "2026-12-03", "topic": "t", "hook": "h", "title": "t", "category_choice_reason": "c",
+                        "viewer_value": {"common_approach": "a", "better_decision": "b", "why_it_matters": "c",
+                                         "new_insight": "d", "decision_points": [{"when": "w", "do": "d", "result": "r"}]},
+                        "season": "겨울", "topic_strategy": "seasonal",
+                        "scenes": [{"narration": "a", "caption": "a"}, {"narration": "b", "caption": "b"}],
+                        "sources": [{"title": "a", "url": "https://a"}, {"title": "b", "url": "https://b"}]}
+                m.validate_plan(plan, date(2026, 12, 3))
+
+
+class SlotFieldTests(unittest.TestCase):
+    """12-03: none of 22 cooking videos was hidden; 14 of 40 others were. 11-05~11-16 made no food video at all."""
+
+    def test_morning_is_food_and_evening_rotates_through_every_other_field(self):
+        start = date(2026, 12, 4)
+        self.assertEqual(m.slot_field(start, "am"), m.AM_FIELD)
+        evening = [m.slot_field(start + timedelta(days=offset), "pm") for offset in range(len(m.PM_FIELDS))]
+        self.assertEqual(sorted(evening), sorted(m.PM_FIELDS))
+        self.assertIsNone(m.slot_field(start, "manual"))
+        self.assertNotIn(m.AM_FIELD, m.PM_FIELDS)
+
+    def test_a_draft_outside_its_slot_field_is_rejected(self):
+        day = date(2026, 12, 4)
+        self.assertIsNone(m.slot_field_problem({"field": m.AM_FIELD}, day, "am"))
+        self.assertIn("morning release must teach food", m.slot_field_problem({"field": "청소"}, day, "am"))
+        self.assertIn("evening field", m.slot_field_problem({"field": m.AM_FIELD}, day, "pm"))
+        self.assertIsNone(m.slot_field_problem({"field": m.PM_FIELDS[0]}, day, "pm"))
+        self.assertIsNone(m.slot_field_problem({}, day, "manual"))
+
+    def test_prompts_name_the_slot_field_and_the_common_situation_rule(self):
+        day = date(2026, 12, 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            am = m.build_prompts(day, root / "run", root / "day", "am")
+            pm = m.build_prompts(day, root / "run", root / "day", "pm")
+        self.assertIn(f"SLOT FIELD: {m.AM_FIELD}", am["main_draft"])
+        self.assertIn(f"SLOT FIELD: {m.slot_field(day, 'pm')}", pm["main_draft"])
+        self.assertIn("never teaches food", pm["review"])
+        for prompts in (am, pm):
+            self.assertIn("COMMON SITUATION", prompts["main_draft"])
+            self.assertIn("COMMON SITUATION", prompts["review"])
+
+
+class ManualRetryReuseTests(unittest.TestCase):
+    """12-02~03 hem-tape: 14 retries of one script repeated the editorial review and redrew every sheet."""
+
+    def make_plan(self, scene_count=2, **changes):
+        scenes = [{"narration": f"n{i}", "caption": f"c{i}", "visual_action": f"v{i}"} for i in range(1, scene_count + 1)]
+        plan = {"date": "2026-12-03", "title": "바지 기장", "spoken_script": " ".join(s["narration"] for s in scenes),
+                "scenes": scenes, "sources": [{"title": "a", "url": "https://a"}], "user_feedback": "첫 메모"}
+        for index, value in changes.pop("visual", {}).items():
+            scenes[index]["visual_action"] = value
+        for index, value in changes.pop("narration", {}).items():
+            scenes[index]["narration"] = value
+        plan.update(changes)
+        return m.normalize_storyboard_grid(plan)
+
+    def make_attempt(self, root, name, plan_file, approved, audit=None, sheets=()):
+        folder = root / "work/samples" / name
+        production = folder / "production"
+        production.mkdir(parents=True)
+        atomic_json(production / "manual-input.json", {"plan_sha256": "x", "source": str(plan_file)})
+        atomic_json(production / "main-approve.json", approved)
+        atomic_json(production / "approved.json", approved)
+        atomic_json(production / "final-review-1.json", valid_review(len(approved["scenes"])))
+        atomic_json(production / "editorial-ready.json", {"plan_sha256": m.plan_hash(approved),
+                                                          "review": "final-review-1.json", "narration_seconds": 70})
+        for number, color in sheets:
+            Image.new("RGB", (1086, 1448), color).save(folder / f"storyboard-{number}.png")
+        if audit is not None:
+            atomic_json(production / "audit.json", audit)
+            later = (production / "audit.json").stat().st_mtime
+            for path in [production / "approved.json", *folder.glob("storyboard-*.png")]:
+                os.utime(path, (later - 60, later - 60))
+        return folder
+
+    def test_editorial_approval_is_reused_when_only_the_picture_direction_changed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            earlier = self.make_attempt(root, "hem-13", plan_file, self.make_plan())
+            current = self.make_plan(visual={1: "새 구도"}, date="2026-12-04", user_feedback="둘째 메모")
+            run_dir = root / "work/samples/hem-15/production"
+            run_dir.mkdir(parents=True)
+            with patch.object(m, "measure_narration_duration", return_value=72.0):
+                used = m.reuse_editorial_approval(current, [earlier], run_dir)
+            self.assertEqual(used, earlier / "production/final-review-1.json")
+            self.assertEqual(m.latest_editorial_review_path(run_dir).name, "final-review-reused.json")
+            with patch.object(m, "call_codex", side_effect=AssertionError("review must not run again")), \
+                    patch.object(m, "validate_plan"), patch("render_daily.validate_layout"):
+                self.assertEqual(m.refine_editorial_plan(current, date(2026, 12, 4), root, run_dir, {}, None), current)
+
+    def test_changed_wording_is_reviewed_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            earlier = self.make_attempt(root, "hem-14", plan_file, self.make_plan())
+            current = self.make_plan(narration={1: "빨래 뒤에도"}, spoken_script="n1 빨래 뒤에도")
+            run_dir = root / "work/samples/hem-15/production"
+            run_dir.mkdir(parents=True)
+            with patch.object(m, "measure_narration_duration", return_value=72.0):
+                self.assertIsNone(m.reuse_editorial_approval(current, [earlier], run_dir))
+            self.assertFalse((run_dir / "editorial-ready.json").exists())
+
+    def test_only_sheets_whose_scenes_passed_the_last_audit_are_copied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            audit = {"approved": False, "failed_scenes": [6],
+                     "checks": {"scenes_match_plan": False, "no_visual_defects": False}}
+            earlier = self.make_attempt(root, "hem-13", plan_file, self.make_plan(8), audit,
+                                        sheets=((1, "blue"), (2, "red")))
+            current = self.make_plan(8, visual={5: "펼친 여유분 위에 테이프"})
+            day_dir = root / "work/samples/hem-15"
+            run_dir = day_dir / "production"
+            run_dir.mkdir(parents=True)
+            self.assertEqual(m.reuse_audited_sheets(current, [earlier], run_dir, day_dir), [1])
+            self.assertTrue((day_dir / "storyboard-1.png").is_file())
+            self.assertFalse((day_dir / "storyboard-2.png").exists())
+            receipt = json.loads((run_dir / "developer-image-1.json").read_text(encoding="utf-8"))
+            self.assertTrue(receipt["built_in_imagegen_called"])
+            self.assertFalse((run_dir / "developer-image-2.json").exists())
+            # The copy is the same art as the earlier attempt: allowed only because it was reused on purpose.
+            with self.assertRaisesRegex(m.WorkflowSkipped, "duplicates"):
+                m.validate_new_storyboard(day_dir / "storyboard-1.png", day_dir, root)
+            self.assertEqual(len(m.validate_new_storyboard(day_dir / "storyboard-1.png", day_dir, root,
+                                                           m.reused_storyboard_digests(run_dir))), 64)
+
+    def test_a_sheet_repaired_after_its_last_audit_is_not_reused(self):
+        """hem-tape-14 repaired sheet 1 and ran out of credits before the audit could see it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            audit = {"approved": False, "failed_scenes": [6],
+                     "checks": {"scenes_match_plan": False, "no_visual_defects": False}}
+            earlier = self.make_attempt(root, "hem-14", plan_file, self.make_plan(8), audit,
+                                        sheets=((1, "blue"), (2, "red")))
+            later = (earlier / "production/audit.json").stat().st_mtime + 60
+            os.utime(earlier / "storyboard-1.png", (later, later))
+            day_dir = root / "work/samples/hem-15"
+            (day_dir / "production").mkdir(parents=True)
+            self.assertEqual(m.reuse_audited_sheets(self.make_plan(8), [earlier], day_dir / "production", day_dir), [])
+
+    def test_a_picture_failure_without_scene_numbers_vouches_for_no_sheet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            audit = {"approved": False, "issues": ["그림이 지시와 다르다"],
+                     "checks": {"scenes_match_plan": False, "no_visual_defects": True}}
+            earlier = self.make_attempt(root, "hem-12", plan_file, self.make_plan(8), audit,
+                                        sheets=((1, "blue"), (2, "red")))
+            day_dir = root / "work/samples/hem-15"
+            (day_dir / "production").mkdir(parents=True)
+            self.assertEqual(m.reuse_audited_sheets(self.make_plan(8), [earlier], day_dir / "production", day_dir), [])
+
+    def test_reuse_source_must_be_an_attempt_of_the_same_plan_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            other = self.make_attempt(root, "door-2", root / "work/previews/door/plan.json", self.make_plan())
+            with self.assertRaisesRegex(ValueError, "another plan file"):
+                m.manual_reuse_sources(root / "work/previews/hem/plan.json", [other], root)
+
+    def test_render_plan_seeds_a_new_attempt_once_before_production(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan_file = root / "work/previews/hem/plan.json"
+            plan_file.parent.mkdir(parents=True)
+            current = self.make_plan(visual={1: "새 구도"})
+            atomic_json(plan_file, current)
+            earlier = self.make_attempt(root, "hem-13", plan_file, self.make_plan())
+            seen = {}
+
+            def produce(plan, day, slot, root_, run_dir, day_dir, prompts, deadline):
+                seen["marker"] = json.loads((run_dir / "editorial-ready.json").read_text(encoding="utf-8"))
+                raise m.WorkflowSkipped("stop after seeding")
+
+            with patch.object(m, "validate_plan"), patch.object(m, "validate_local_runtime"), \
+                    patch.object(m, "build_prompts", return_value={"main_draft": "", "review": "", "main_audit": ""}), \
+                    patch.object(m, "measure_narration_duration", return_value=72.0), \
+                    patch.object(m, "produce_reviewed_video", side_effect=produce):
+                with self.assertRaises(m.WorkflowSkipped):
+                    m.render_selected_plan(plan_file, root / "work/samples/hem-15", root, reuse_from=[earlier])
+            self.assertEqual(seen["marker"]["review"], "final-review-reused.json")
+            seeded = json.loads((root / "work/samples/hem-15/production/reuse-seeded.json").read_text(encoding="utf-8"))
+            self.assertEqual(seeded["sources"], [str(earlier.resolve())])
 
 
 if __name__ == "__main__":

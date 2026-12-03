@@ -31,7 +31,8 @@ from improvement import (ImprovementLimitReached, release_deadline, reserve_call
                          correction_feedback, record_failure, budget_path, is_image_stage,
                          MAX_RELEASE_MINUTES, MIN_NEW_CANDIDATE_MINUTES, minutes_left)
 from scene_direction import prepare_scene_direction, plan_hash
-from topic_memory import format_balance, format_history_index, format_pool, mark_pool, merge_draft_candidates
+from topic_memory import (FORMATS, format_balance, format_history_index, format_pool, format_recent_rejections,
+                          mark_pool, merge_draft_candidates)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -50,6 +51,9 @@ CODEX_TIMEOUT_SECONDS = 15 * 60
 POLL_SECONDS = 2
 ONE_OFF_MINIMUM_LEAD = timedelta(minutes=15)
 MAX_ATTEMPTS = 3
+# Topics per release. From 11-17 to 12-03 a third candidate ran 16 times and produced one video
+# (11-28), while candidates 2-3 together cost 17% of all input tokens; the user chose two (2026-12-03).
+MAX_CANDIDATES = 2
 MAX_PREFLIGHT_ATTEMPTS = 6
 CODEX_PROBE_TIMEOUT_SECONDS = 60
 _verified_codex_files: set[tuple[str, int, int]] = set()
@@ -655,6 +659,33 @@ def validate_plan(plan: dict[str, Any], day: date) -> None:
         if not scene.get("narration", "").strip() or not scene.get("caption", "").strip():
             raise ValueError("each scene needs narration and caption")
     validate_script(plan)
+    # The format feeds the history's format balance; a revision once dropped it silently (hem-tape, 12-02/03).
+    if plan.get("format") not in FORMATS:
+        raise ValueError("plan must record its format: " + "|".join(FORMATS))
+    validate_materials(plan)
+
+
+def validate_materials(plan: dict[str, Any]) -> None:
+    """Every item a household may lack must be paired with where to get it, said in the narration.
+
+    2026-12-03: the user hid the published hem-tape video because it never said where to buy the tape.
+    The store page sat only in the selection record, and was dropped when the review could not open it.
+    """
+    materials = plan.get("materials")
+    if not isinstance(materials, list) or not materials:
+        raise ValueError("plan must list the materials and tools the demonstration uses")
+    spoken = " ".join(str(plan.get("spoken_script", "")).split())
+    for item in materials:
+        if (not isinstance(item, dict) or not isinstance(item.get("item"), str) or not item["item"].strip()
+                or not isinstance(item.get("at_home"), bool)):
+            raise ValueError("each material needs item and at_home (true or false)")
+        if item["at_home"]:
+            continue
+        where, said = item.get("where_to_get"), item.get("said_in_narration")
+        if not isinstance(where, str) or not where.strip():
+            raise ValueError(f"say where viewers can get {item['item']}")
+        if not isinstance(said, str) or not said.strip() or " ".join(said.split()) not in spoken:
+            raise ValueError(f"the narration must say where to get {item['item']}; quote that phrase in said_in_narration")
 
 
 def validate_review(review: dict[str, Any], scene_count: int | None = None) -> None:
@@ -681,7 +712,9 @@ def validate_review(review: dict[str, Any], scene_count: int | None = None) -> N
         raise WorkflowSkipped("review must explain each viewer-quality score with a specific reason")
 
 
-def validate_new_storyboard(path: Path, day_dir: Path, root: Path = ROOT) -> str:
+def validate_new_storyboard(path: Path, day_dir: Path, root: Path = ROOT,
+                            reused: frozenset[str] = frozenset()) -> str:
+    """Check a sheet's size and that it is new art; `reused` names sheets a manual retry carried over on purpose."""
     if not path.is_file():
         raise WorkflowSkipped(f"built-in ImageGen did not save today's {path.name}")
     sample = root / "work" / "sample" / "storyboard.png"
@@ -692,7 +725,7 @@ def validate_new_storyboard(path: Path, day_dir: Path, root: Path = ROOT) -> str
                             for item in (root / "work" / folder).glob("*/storyboard*.png")
                             if SHEET_NAME.match(item.name))]
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if any(
+    if digest not in reused and any(
         item.is_file()
         and item.resolve() != current_path
         and hashlib.sha256(item.read_bytes()).hexdigest() == digest
@@ -847,6 +880,7 @@ def add_topic_memory(prompts: dict[str, str], root: Path, day_dir: Path, now: da
     pool = format_pool(root, now, day_dir.name)
     if pool:
         prompts["main_draft"] += pool
+    prompts["main_draft"] += format_recent_rejections(root, now)
 
 
 def update_pool_selection(root: Path, run_dir: Path, status: str, release: str, reason: str) -> None:
@@ -858,6 +892,47 @@ def update_pool_selection(root: Path, run_dir: Path, status: str, release: str, 
     except ValueError:
         return
     mark_pool(root, key, status, release, reason, now_kst())
+
+
+# P1 and P2 (user decision 2026-12-03). Of 62 uploads, none of the 22 cooking and ingredient videos was hidden,
+# while 14 of the other 40 were hidden or deleted, mostly fixes for a rare breakage. From 11-05 to 11-16 no food
+# video was made in 17 releases: a food-streak preference and the surprise criterion pushed discovery toward odd
+# repairs. The morning release now always teaches food; the evening release rotates through the other fields.
+AM_FIELD = "식재료·요리·식품 보관"
+PM_FIELDS = ("세탁·의류 관리", "청소", "주방·살림 도구", "디지털·스마트폰", "외출·여행·이동",
+             "계절 대비(난방·결로·습도)", "재활용·만들기", "흔한 고장 수선")
+
+
+def slot_field(day: date, slot: str) -> str | None:
+    if slot == "am":
+        return AM_FIELD
+    if slot == "pm":
+        return PM_FIELDS[day.toordinal() % len(PM_FIELDS)]
+    return None
+
+
+def slot_field_instruction(day: date, slot: str) -> str:
+    field = slot_field(day, slot)
+    if slot == "am":
+        return (f"SLOT FIELD: {AM_FIELD}. This morning release always teaches food: ingredient preparation, a cooking "
+                "technique, food storage or leftovers. Compare at least three candidates from different food tasks. "
+                f'Set field to exactly "{AM_FIELD}".\n')
+    if slot == "pm":
+        others = ", ".join(name for name in PM_FIELDS if name != field)
+        return (f"SLOT FIELD: {field}. This evening release never teaches food. Compare at least three candidates in "
+                f"today's field first. Only if none qualifies, choose one of these other evening fields: {others}; "
+                "state why in category_choice_reason. Set field to exactly the chosen field name.\n")
+    return "SLOT FIELD: none for a manual release. Set field to the closest TOPIC SCOPE field.\n"
+
+
+def slot_field_problem(plan: dict, day: date, slot: str) -> str | None:
+    """A scheduled draft outside its slot's field is a topic-selection failure, not a soft preference."""
+    field = plan.get("field")
+    if slot == "am" and field != AM_FIELD:
+        return f"slot_field: the morning release must teach food ({AM_FIELD}), not {field!r}"
+    if slot == "pm" and field not in PM_FIELDS:
+        return f"slot_field: the evening release must use an evening field, not {field!r}"
+    return None
 
 
 def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> dict[str, str]:
@@ -903,7 +978,11 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "A category name or an unfamiliar feature alone does not establish viewer value. "
         "Keep the accepted visual style and require an accurate, demonstrable result; verify device/software "
         "version, availability and any cost conditions instead of inventing interface details.\n"
-        f"Apply the relevant failure-prevention rules recorded in {ROOT / 'PRODUCTION_FAILURES.md'}.\n"
+        # The incident history PRODUCTION_FAILURES.md grew to 45 KB and every review and audit session read all
+        # of it, then resent it with each command (2026-12-03: 500-800k input tokens per call). Sessions read
+        # only the distilled rules.
+        f"Apply the failure-prevention rules in {ROOT / 'PRODUCTION_RULES.md'}. Do not read "
+        "PRODUCTION_FAILURES.md: it is the incident history behind those rules.\n"
         "PUBLIC DESCRIPTION: Keep verified source titles and URLs only in the internal sources array. "
         "The public YouTube description is a concise viewer-facing summary without references, citations, or source URLs.\n"
         "NARRATION STYLE: Whenever writing or revising spoken_script, first establish one clear takeaway "
@@ -912,9 +991,10 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "sentence connections, and natural spoken Korean. Fix the explanation's structure before the style "
         "pass; humanization must preserve the draft's facts and claims. Keep style diagnostics and summary "
         "comments out of spoken_script, scene narration, captions, and the required JSON response.\n"
-        "DISCOVERY RECOVERY: Read recent work/research/*.json rejection records. Do not repeat failed "
-        "candidate searches without new evidence; expand to new actions and creators. Those research records "
-        "are search memory, not content history: an automatic draft that never reached the user does not make "
+        "DISCOVERY RECOVERY: Use the RECENT DISCOVERY REJECTIONS and CANDIDATE POOL the runner appends. "
+        "Do not read files under work/research/: they are raw logs and the pool file, already summarized for you. "
+        "Do not repeat failed candidate searches without new evidence; expand to new actions and creators. "
+        "That search memory is not content history: an automatic draft that never reached the user does not make "
         "a topic a duplicate. A supported useful "
         "candidate must not be rejected for ESTIMATED short runtime before writing a complete reproducible "
         "draft. Score watch-worthiness on its concrete result, not runtime. Actual Edge TTS duration is "
@@ -947,6 +1027,20 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         "the viewer infer why washing helps. Replace report language such as '재처리를 검토해요' with a concrete "
         "spoken action. Never phrase a warning as an ambiguous command ending in a question mark. "
         "Introduce applicability and important exceptions before the affected action, not as an unrelated ending. "
+        "MATERIALS: List every material and tool the demonstration uses in materials. Mark at_home=false for "
+        "anything a typical Korean household may not already have. For each such item the narration must say where "
+        "viewers can get it, by store type (e.g. 다이소, 문구점, 철물점, 마트) or an online search term, and "
+        "said_in_narration must quote that exact phrase from spoken_script. Verify the item is sold there from a source "
+        "that opens, and keep that source in sources. If you cannot confirm where viewers can get a required item, do "
+        "not select the topic. The user hid a published video because it never said where to buy its tape. "
+        "COMMON SITUATION: Choose a situation a typical Korean household actually meets at least monthly or every season, "
+        "such as preparing everyday ingredients, laundry, routine cleaning, phone use or seasonal chores. Reject a fix for a "
+        "specific breakage or rare condition (a pin missing from an umbrella, a hole in wool, a broken keyboard leg) and "
+        "anything that needs a dedicated tool bought only for that rare job; a cheap item sold in common stores is fine "
+        "when the narration says where to get it. State in category_choice_reason why the situation is common; two forum "
+        "questions do not make a rare problem common. Of 62 uploads the user hid or deleted 14, mostly rare fixes, and none "
+        "of the 22 cooking and ingredient videos. "
+        + slot_field_instruction(day, slot) +
         "Avoid tips whose jargon or exceptions cannot be explained clearly within the time limit. "
         "Avoid topics whose correctness depends on tiny exact care symbols, icons, or printed labels in generated artwork. "
         "Every scene needs visual_action describing the same object, state, and action as the narration, "
@@ -974,10 +1068,12 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         '"viewer_value":{"common_approach":"...","better_decision":"...","why_it_matters":"...","new_insight":"...",'
         '"decision_points":[{"when":"...","do":"...","result":"..."}'
         ']},'
-        '"format":"reuse|repair|technique|digital|decision",'
+        '"format":"reuse|repair|technique|digital|decision","field":"exact field name from SLOT FIELD",'
         '"hook":"...","title":"... #Shorts",'
         '"description":"...","spoken_script":"complete continuous narration",'
         '"scenes":[{"heading":"short action headline","narration":"...","caption":"one-line scene summary","visual_action":"..."}],'
+        '"materials":[{"item":"...","at_home":true},{"item":"...","at_home":false,"where_to_get":"store type or search term",'
+        '"said_in_narration":"exact phrase in spoken_script"}],'
         '"sources":[{"title":"...","url":"https://...","claim_supported":"..."}],'
         '"candidate_pool":' + candidate_pool_schema + '}'
     )
@@ -997,11 +1093,12 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "to a season-neutral everyday-life tip from any eligible field and state why in fallback_reason; do not force seasonality. "
             "A sourced seasonal fact alone does not make a useful Short. "
             "Check content-level repetition against the HISTORY INDEX appended below instead of opening every past file. "
-            "Before choosing, compare at least three candidate tips from materially different fields in TOPIC SCOPE. "
-            "Include at least one candidate outside clothing, cleaning and home care in that comparison; "
+            "Before choosing, compare at least three candidate tips: within SLOT FIELD for a scheduled release (different "
+            "tasks inside it), or for a manual release from materially different fields in TOPIC SCOPE, including at least "
+            "one outside clothing, cleaning and home care; "
             "record the actual action, concrete payoff and evidence-based rejection or selection for each. "
             "Choose the strongest supported result, without a publication quota by category. The HISTORY INDEX lists the "
-            "uploaded releases (for the food-streak check, read their content.json when needed); skipped drafts do not count. "
+            "uploaded releases; skipped drafts do not count. "
             "Also inspect at least five already-published practical everyday-tip posts/videos from at least three creators across those fields, "
             "using creator channels, short-form posts, forums, and practical blogs as idea-discovery sources, not only "
             "institutional pages. Discover distinct candidates through their actual content before choosing a "
@@ -1049,14 +1146,12 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "general curiosity. Explain the four scores and compare at least three candidates in category_choice_reason. "
             "Do not select a niche seasonal fact merely because it is easy to source. If none score 4 on all axes, "
             "report that no publishable topic was found instead of lowering the bar. "
-            "If three or "
-            "more in a row are food, prefer an equally useful and well-sourced non-food tip. This is a soft preference, "
-            "never a reason to use weak advice. Food is still allowed when non-food candidates lack value, evidence, "
-            "or clear visuals. Record the compared categories and concrete selection reason in category_choice_reason. "
+            "SLOT FIELD replaces the earlier food-streak preference: a scheduled morning release is always food and an "
+            "evening release never is. Record the compared candidates and concrete selection reason in category_choice_reason. "
             "Classify every candidate and the plan with one format: reuse (a new job for an existing or discarded item), "
             "repair, technique (a method or shortcut for a task, including food preparation), digital, or decision "
-            "(a verified fact that changes a choice). Apply the FORMAT BALANCE preference appended by the runner the same "
-            "way as the food preference. "
+            "(a verified fact that changes a choice). Apply the FORMAT BALANCE preference appended by the runner as a "
+            "soft preference within SLOT FIELD. "
             "Avoid repeating the same main practical takeaway and action, or substantially the same solution sequence and hook. "
             "Before writing, identify the ordinary approach, the specific better decision a viewer can make, "
             "and why that difference matters in viewer_value. "
@@ -1143,11 +1238,10 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "and hook against the HISTORY INDEX appended below. Set originality_pass=true "
             "when the practical tip and angle are materially different; explain the closest match if false. "
             "Check category_choice_reason against recent uploaded releases. Set category_balance_pass=true only if "
-            "the draft compared at least three materially different fields in TOPIC SCOPE, including at least one "
-            "candidate outside clothing, cleaning and home care, with concrete actions, payoffs and rejection/selection reasons. "
-            "Cooking, ingredient preparation, digital workflows, travel and outdoor tips are eligible on the same merit basis. "
-            "Also check that it considered credible non-food alternatives and preferred one after a food streak when equally useful, "
-            "or explains specifically why food was the stronger supported and visualizable choice. Apply the FORMAT BALANCE "
+            "the draft compared at least three candidates with concrete actions, payoffs and rejection/selection reasons: "
+            "within SLOT FIELD for a scheduled release, whose field must be the slot field (or, for an evening release, "
+            "another evening field with a stated reason), or across materially different fields for a manual release. "
+            "Fail usefulness when the situation is not common under COMMON SITUATION. Apply the FORMAT BALANCE "
             "preference appended by the runner in the same way: after a format streak, the draft must have preferred an "
             "equally strong candidate of another format or explain why the streak format was clearly stronger. "
             "Do not impose a hard quota. "
@@ -1227,7 +1321,8 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "allow the local TTS duration check to measure actual narration and enforce the 65-90-second range. "
             "Output ONLY JSON. "
             "For an approved plan, use exactly the daily plan schema in the main-draft instructions, with "
-            "date, season, topic_strategy, fallback_reason, topic, category_choice_reason, viewer_value with new_insight and decision_points, hook, title, description, spoken_script, scenes, sources. "
+            "date, season, topic_strategy, fallback_reason, topic, category_choice_reason, viewer_value with new_insight and decision_points, "
+            "format, field, hook, title, description, spoken_script, scenes, materials, sources. Keep every other field of the input plan unchanged. "
             f"Read the draft and review files from disk: {run_dir / 'draft.json'} and {run_dir / 'review.json'}.\n"
         ),
         "developer_image": common + (
@@ -1343,6 +1438,17 @@ def measure_narration_duration(plan: dict, run_dir: Path, deadline=None) -> floa
     return seconds
 
 
+# Fields the user or the runner owns. A revision returns the plan schema it was shown, and on 12-02/03
+# it silently dropped format, status and user_feedback from the hem-tape plan (2 of 100 approvals).
+OWNED_PLAN_FIELDS = ("format", "field", "status", "user_feedback")
+
+
+def keep_owned_fields(previous: dict, revised: dict) -> dict:
+    """Restore owned fields a revision omitted; a field the revision returned is its decision."""
+    missing = {key: previous[key] for key in OWNED_PLAN_FIELDS if key in previous and key not in revised}
+    return {**revised, **missing} if missing else revised
+
+
 def refine_editorial_plan(plan, day, root, run_dir, prompts, deadline, *, check_duration=False):
     """Repair text/scene layout before ImageGen, then independently review the final wording."""
     from render_daily import validate_layout
@@ -1411,7 +1517,7 @@ def refine_editorial_plan(plan, day, root, run_dir, prompts, deadline, *, check_
                 # A refusal is the session's verdict on this candidate, not a malformed plan. Validating it
                 # as a plan once reported "date does not match" and spent another repair call (2026-11-21 pm).
                 raise WorkflowSkipped(f"editorial repair attempts exhausted: revision rejected the candidate: {refusal}")
-            revised = normalize_storyboard_grid(revised)
+            revised = keep_owned_fields(plan, normalize_storyboard_grid(revised))
             if revised == plan:
                 raise WorkflowSkipped("editorial repair attempts exhausted: revision made no change")
             plan = revised
@@ -1446,7 +1552,7 @@ def prepare_next_candidate(request: dict, reason: str, root: Path, *, allow_next
     previous[:] = [item for item in previous if item.get("candidate") != candidate]
     previous.append(failure)
     # The final rejected candidate must be recorded too, even when no retry remains.
-    if candidate >= 3 or not allow_next:
+    if candidate >= MAX_CANDIDATES or not allow_next:
         return False
     destination = day_dir / "rejected-candidates" / str(candidate)
     destination.mkdir(parents=True, exist_ok=False)
@@ -1545,7 +1651,9 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
                                   f"developer session did not confirm a built-in ImageGen call for sheet {number}")
         receipt = {**receipt, **hand_off_generated_image(root, run_dir, stage, sheet, fresh)}
         # A valid saved image with visual concerns still needs independent audit and bounded repair.
-        sheet_receipts.append({**receipt, "sheet": number, "sha256": validate_new_storyboard(sheet, day_dir, root)})
+        sheet_receipts.append({**receipt, "sheet": number,
+                               "sha256": validate_new_storyboard(sheet, day_dir, root,
+                                                                 reused_storyboard_digests(run_dir))})
     concerns = [f"sheet {item['sheet']}: {item['failure_reason']}" for item in sheet_receipts
                 if item.get("status") != "ok" and item.get("failure_reason")]
     image_receipt = {"built_in_imagegen_called": True,
@@ -1689,7 +1797,7 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
         refusal = plan_rejection(revised)
         if refusal:
             raise FinalReviewRejected(f"storyboard cannot support a safe editorial repair: {refusal}")
-        revised = normalize_storyboard_grid(revised)
+        revised = keep_owned_fields(approved, normalize_storyboard_grid(revised))
         if revised == approved:
             issues = audit.get("issues", [])
             detail = "; ".join(str(item) for item in issues[:3]) if isinstance(issues, list) else str(issues)
@@ -1767,8 +1875,8 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
 
     run_dir = root / "work" / "mailbox" / "runs" / key
     candidate = int(request.get("candidate_attempt", 1))
-    if candidate not in (1, 2, 3):
-        raise ValueError("candidate_attempt must be between 1 and 3")
+    if not 1 <= candidate <= MAX_CANDIDATES:
+        raise ValueError(f"candidate_attempt must be between 1 and {MAX_CANDIDATES}")
     if candidate > 1:
         run_dir = run_dir / "candidates" / str(candidate)
     day_dir = root / "work" / "daily" / key
@@ -1826,6 +1934,9 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         if any(item.get("topic") == draft.get("topic") for item in request.get("rejected_candidates", [])
                if item.get("topic")):
             raise TopicSelectionRejected("discovery repeated a rejected topic without a new practical action")
+        field_problem = slot_field_problem(draft, day, slot)
+        if field_problem:
+            raise TopicSelectionRejected(field_problem)
         draft = normalize_storyboard_grid(draft)
         atomic_json(run_dir / "draft.json", draft)
         cached_approval = run_dir / "main-approve.json"
@@ -1892,7 +2003,7 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
     except FinalReviewRejected as exc:
         update_pool_selection(root, run_dir, "rejected", key, str(exc))
         left = minutes_left(run_dir, now_kst())
-        if candidate < 3 and left < MIN_NEW_CANDIDATE_MINUTES:
+        if candidate < MAX_CANDIDATES and left < MIN_NEW_CANDIDATE_MINUTES:
             # Record the judged candidate, but do not start one that cannot finish in time.
             prepare_next_candidate(request, str(exc), root, allow_next=False)
             atomic_json(request_file, request)
@@ -1910,8 +2021,8 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
                             f"{item.get('topic') or 'unselected'} — {item.get('reason', '')}" for item in failures)
         return write_report(day, "skipped" if isinstance(exc, TopicSelectionRejected) and not video_failed else "cancelled",
                             "final_review" if video_failed else "topic_selection" if isinstance(exc, TopicSelectionRejected) else "final_review",
-                            f"3 candidates rejected; {summary}",
-                            {"candidate_attempts": 3, "candidate_results": failures,
+                            f"{candidate} candidates rejected; {summary}",
+                            {"candidate_attempts": candidate, "candidate_results": failures,
                              "last_failure_stage": failures[-1]["stage"]}, root=root, slot=slot)
     except WorkflowSkipped as exc:
         update_pool_selection(root, run_dir, "eligible", key, f"not finished: {exc}")
@@ -1927,7 +2038,124 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
         return write_report(day, "failed", "workflow", f"{type(exc).__name__}: {exc}", root=root, slot=slot)
 
 
-def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: Path = ROOT) -> dict:
+# Manual retries of one shown script. On 2026-12-02~03 the hem-tape script took 14 attempts, 74 Codex calls
+# and 26M input tokens without a video. Each retry needs a new sample folder (deadline, plan hash, one ImageGen
+# per sheet), so the folder-local caches never applied: every retry repeated the editorial review (a third of
+# all input tokens) and redrew all eight scenes, and scenes that had passed failed again on the new draw.
+# A retry may now carry over only what an earlier attempt of the same plan file verified. The final audit
+# still inspects every scene of the new video.
+# Run date, the user's feedback log and the user-approval marker are not what the editorial review judged.
+REUSE_IGNORED_PLAN_KEYS = ("date", "user_feedback", "status")
+
+
+def editorial_identity(plan: dict) -> str:
+    """Hash of what the editorial review judged: wording, facts, sources and value, not the picture."""
+    plan = normalize_storyboard_grid(plan)
+    reduced = {key: value for key, value in plan.items() if key not in REUSE_IGNORED_PLAN_KEYS}
+    reduced["scenes"] = [{key: value for key, value in scene.items() if key != "visual_action"}
+                         for scene in plan.get("scenes", [])]
+    return plan_hash(reduced)
+
+
+def manual_reuse_sources(plan_file: Path, folders, root: Path = ROOT) -> list[Path]:
+    """Earlier attempts named by the user, each checked to be a sample rendered from this same plan file."""
+    samples = (root / "work" / "samples").resolve()
+    sources = []
+    for folder in folders:
+        folder = Path(folder).resolve()
+        marker = folder / "production" / "manual-input.json"
+        if samples not in folder.parents or not marker.is_file():
+            raise ValueError(f"reuse source is not a manual sample attempt: {folder}")
+        source = json.loads(marker.read_text(encoding="utf-8")).get("source")
+        if not isinstance(source, str) or Path(source).resolve() != plan_file.resolve():
+            raise ValueError(f"reuse source was rendered from another plan file: {folder}")
+        sources.append(folder)
+    return sources
+
+
+def reuse_editorial_approval(plan: dict, sources: list[Path], run_dir: Path) -> Path | None:
+    """Seed this attempt with an earlier review that approved the same wording, facts and sources."""
+    target = editorial_identity(plan)
+    for folder in sources:
+        production = folder / "production"
+        try:
+            marker = json.loads((production / "editorial-ready.json").read_text(encoding="utf-8"))
+            approved = json.loads((production / "main-approve.json").read_text(encoding="utf-8"))
+            review_name = marker["review"]
+            review_path = production / review_name
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if (not isinstance(review_name, str) or Path(review_name).name != review_name
+                or not review_name.startswith("final-review-")
+                or marker.get("plan_sha256") != plan_hash(approved) or editorial_identity(approved) != target):
+            continue
+        try:
+            validate_review(review, len(plan["scenes"]))
+        except WorkflowSkipped:
+            continue
+        seconds = measure_narration_duration(plan, run_dir)
+        reused = run_dir / "final-review-reused.json"
+        atomic_json(reused, review)
+        atomic_json(run_dir / "main-approve.json", plan)
+        atomic_json(run_dir / "editorial-ready.json", {"plan_sha256": plan_hash(plan), "review": reused.name,
+                                                       "narration_seconds": seconds})
+        atomic_json(run_dir / "reused-editorial.json", {"from": str(review_path),
+                                                        "approved_plan_sha256": marker["plan_sha256"]})
+        return review_path
+    return None
+
+
+def reuse_audited_sheets(plan: dict, sources: list[Path], run_dir: Path, day_dir: Path) -> list[int]:
+    """Copy each sheet whose scenes an earlier attempt's last audit passed, unchanged since that audit."""
+    scene_count = len(plan["scenes"])
+    reused: dict[str, dict] = {}
+    for number, target in enumerate(storyboard_sheets(day_dir, scene_count), start=1):
+        indices = sheet_scene_indices(scene_count, number)
+        for folder in sources:
+            production = folder / "production"
+            sheet, audit_path, approved_path = folder / target.name, production / "audit.json", production / "approved.json"
+            try:
+                audited_at = audit_path.stat().st_mtime
+                if sheet.stat().st_mtime > audited_at or approved_path.stat().st_mtime > audited_at:
+                    continue  # repaired or re-planned after its last audit, which therefore never saw it
+                audit = json.loads(audit_path.read_text(encoding="utf-8"))
+                earlier = json.loads(approved_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            scenes = earlier.get("scenes") if isinstance(earlier, dict) else None
+            checks = audit.get("checks") if isinstance(audit, dict) else None
+            if not isinstance(scenes, list) or len(scenes) != scene_count or not isinstance(checks, dict):
+                continue
+            if any(scenes[index].get(key) != plan["scenes"][index].get(key)
+                   for index in indices for key in ("narration", "visual_action")):
+                continue
+            failed = failed_scene_numbers(audit, scene_count)
+            if not failed and not (checks.get("scenes_match_plan") is True and checks.get("no_visual_defects") is True):
+                continue  # a picture failure without scene numbers vouches for no sheet
+            if any(index + 1 in failed for index in indices):
+                continue
+            shutil.copy2(sheet, target)
+            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+            atomic_json(run_dir / f"developer-image-{number}.json", {
+                "status": "ok", "built_in_imagegen_called": True,
+                "reused_from": str(sheet), "passed_audit": str(audit_path)})
+            reused[str(number)] = {"from": str(sheet), "audit": str(audit_path), "sha256": digest}
+            break
+    if reused:
+        atomic_json(run_dir / "reused-storyboards.json", reused)
+    return [int(number) for number in reused]
+
+
+def reused_storyboard_digests(run_dir: Path) -> frozenset[str]:
+    path = run_dir / "reused-storyboards.json"
+    if not path.is_file():
+        return frozenset()
+    return frozenset(item["sha256"] for item in json.loads(path.read_text(encoding="utf-8")).values())
+
+
+def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: Path = ROOT,
+                         reuse_from=()) -> dict:
     """Render a user-selected script through the scheduled production core, without publishing."""
     day = now_kst().date()
     plan_file = plan_file.resolve()
@@ -1935,6 +2163,7 @@ def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: 
         raise ValueError("the selected plan must be inside youtube_life_tips")
     plan = normalize_storyboard_grid(parse_json_response(plan_file))
     validate_plan(plan, day)
+    sources = manual_reuse_sources(plan_file, reuse_from, root)
     samples = (root / "work" / "samples").resolve()
     day_dir = output_dir.resolve() if output_dir else samples / f"{day}-manual-{uuid.uuid4().hex[:8]}"
     if samples not in day_dir.parents:
@@ -1949,6 +2178,12 @@ def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: 
     atomic_json(input_marker, {"plan_sha256": plan_hash(plan), "source": str(plan_file)})
     atomic_json(run_dir / "draft.json", plan)
     validate_local_runtime(root)
+    seeded = run_dir / "reuse-seeded.json"
+    if sources and not seeded.exists() and not (run_dir / "approved.json").exists():
+        review = reuse_editorial_approval(plan, sources, run_dir)
+        sheets = reuse_audited_sheets(plan, sources, run_dir, day_dir)
+        atomic_json(seeded, {"sources": [str(folder) for folder in sources],
+                             "editorial_review": str(review) if review else None, "sheets": sheets})
     prompts = build_prompts(day, run_dir, day_dir, "manual")
     seen = [(root / "work" / name).resolve() for name in ("previews", "samples")]
     source_dir = plan_file.parent if plan_file.parent.parent in seen else None
@@ -2139,9 +2374,14 @@ def main() -> None:
     manual_parser = subparsers.add_parser("render-plan", help="render a selected plan using the same production core as scheduled releases; no upload")
     manual_parser.add_argument("--plan-file", type=Path, required=True)
     manual_parser.add_argument("--output-dir", type=Path, help="optional new directory under work/samples")
+    manual_parser.add_argument(
+        "--reuse-from", type=Path, action="append", default=[],
+        help="earlier sample folder of the same plan file, most recent first; reuses its editorial approval "
+             "when wording, facts and sources are unchanged, and sheets its last audit passed",
+    )
     args = parser.parse_args()
     if args.command == "render-plan":
-        result = render_selected_plan(args.plan_file, args.output_dir)
+        result = render_selected_plan(args.plan_file, args.output_dir, reuse_from=args.reuse_from)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     if args.command == "doctor":

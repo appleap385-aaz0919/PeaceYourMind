@@ -254,6 +254,7 @@ class MailboxRecoveryTests(unittest.TestCase):
             stages, renders, uploads = [], [], []
             plan = {"date": str(DAY), "season": "가을", "topic_strategy": "seasonal", "topic": "tip",
                     "category_choice_reason": "식품과 의류를 비교함",
+                    "format": "technique", "materials": [{"item": "물", "at_home": True}], "field": m.AM_FIELD,
                     "viewer_value": {
                         "common_approach": "문지르기", "better_decision": "불린 뒤 닦기", "why_it_matters": "쉽게 닦기", "new_insight": "얼룩의 종류에 따라 불리는 방법을 바꾼다",
                         "decision_points": [{"when": "first", "do": "check", "result": "known"},

@@ -276,6 +276,7 @@ class EditorialTests(unittest.TestCase):
     def test_overflow_is_revised_and_reviewed_before_media_generation(self):
         plan = {"date": "2026-10-26", "season": "가을", "topic_strategy": "seasonal",
                 "topic": "test", "title": "test", "category_choice_reason": "의류와 식품을 비교함",
+                "format": "technique", "materials": [{"item": "물", "at_home": True}],
                 "viewer_value": {"common_approach": "a", "better_decision": "b", "why_it_matters": "c", "new_insight": "d",
                                  "decision_points": [{"when": "first", "do": "check", "result": "known"},
                                                      {"when": "second", "do": "act", "result": "resolved"}]},
@@ -314,6 +315,7 @@ class EditorialTests(unittest.TestCase):
         plan = {"date": day.isoformat(), "season": mailbox.season_for(day),
                 "topic_strategy": "seasonal", "topic": "test", "hook": "확인하세요", "title": "test",
                 "category_choice_reason": "의류와 식품을 비교함",
+                "format": "technique", "materials": [{"item": "물", "at_home": True}],
                 "viewer_value": {"common_approach": "a", "better_decision": "b", "why_it_matters": "c", "new_insight": "d",
                                  "decision_points": [{"when": "first", "do": "check", "result": "known"},
                                                      {"when": "second", "do": "act", "result": "resolved"}]},

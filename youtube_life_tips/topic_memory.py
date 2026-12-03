@@ -182,7 +182,7 @@ def format_balance(root: Path, exclude_dir: Path | None = None) -> str:
             streak = (f" Recorded formats already show a streak: {known.count(common)} of the three newest uploads are "
                       f"'{common}'. Prefer an equally strong candidate of another format.")
     return (
-        "\nFORMAT BALANCE (soft preference, applied like the food-streak rule). Recent uploads, newest first, "
+        "\nFORMAT BALANCE (soft preference within the slot field). Recent uploads, newest first, "
         "with their recorded format (reuse, repair, technique, digital, decision):\n" + "\n".join(lines) +
         "\nClassify any 'unrecorded' entry from its title. If two of the three newest uploads share a format, prefer an "
         "equally strong candidate of a different format; never choose weaker advice only to satisfy this." + streak + "\n"
@@ -285,6 +285,37 @@ def offered_candidates(root: Path, now: datetime) -> list[dict[str, Any]]:
             offered.append(entry)
     offered.sort(key=lambda entry: entry.get("updated_at_kst", ""), reverse=True)
     return offered[:POOL_OFFER_LIMIT]
+
+
+# Search memory for discovery. Every discovery call used to read work/research/*.json raw: two stale
+# rejection files (17 KB, last written 11-29 because the sandbox denies new writes there) and this pool
+# itself (89 KB). The context was resent at every search step, and discovery took 65% of all input
+# tokens from 11-17 to 12-03 (1.68M per call). The runner now passes one line per recent rejection.
+REJECTION_SUMMARY_LIMIT = 25
+REJECTION_REASON_CHARS = 110
+
+
+def format_recent_rejections(root: Path, now: datetime, limit: int = REJECTION_SUMMARY_LIMIT) -> str:
+    cutoff = now - timedelta(days=POOL_MAX_AGE_DAYS)
+    rows = []
+    for entry in load_pool(root).values():
+        if entry.get("status") != "rejected":
+            continue
+        try:
+            updated = datetime.fromisoformat(entry["updated_at_kst"])
+        except (KeyError, ValueError):
+            continue
+        if updated >= cutoff:
+            rows.append((updated, entry))
+    rows.sort(key=lambda row: row[0], reverse=True)
+    if not rows:
+        return ""
+    lines = [f"- {entry['topic']} | {' '.join(str(entry.get('reason', '')).split())[:REJECTION_REASON_CHARS]}"
+             for _, entry in rows[:limit]]
+    return (
+        "\nRECENT DISCOVERY REJECTIONS (search memory, newest first; not content history). Do not propose these "
+        "again unless new evidence answers the recorded reason.\n" + "\n".join(lines) + "\n"
+    )
 
 
 def format_pool(root: Path, now: datetime, release: str | None = None) -> str:

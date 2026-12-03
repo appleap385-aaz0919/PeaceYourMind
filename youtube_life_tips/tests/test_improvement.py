@@ -31,7 +31,7 @@ class ImprovementTests(unittest.TestCase):
             self.assertEqual(i.release_deadline(Path(tmp), self.now, cutoff), cutoff)
 
     def test_rejected_candidate_is_replaced_only_while_twenty_minutes_remain(self):
-        for elapsed, expected_calls, stage in ((50, 3, "final_review"), (51, 1, "improvement_limit")):
+        for elapsed, expected_calls, stage in ((50, m.MAX_CANDIDATES, "final_review"), (51, 1, "improvement_limit")):
             with self.subTest(minutes_left=i.MAX_RELEASE_MINUTES - elapsed), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 run = root / "work/mailbox/runs/2026-11-17-pm"

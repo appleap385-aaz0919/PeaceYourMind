@@ -87,6 +87,7 @@ class KoreanSeasonTests(unittest.TestCase):
             "topic_strategy": strategy,
             "topic": "계절 생활 팁",
             "category_choice_reason": "식품과 의류 후보를 비교해 더 유용한 방법을 선택함",
+            "format": "technique", "materials": [{"item": "물", "at_home": True}],
             "viewer_value": {
                 "common_approach": "얼룩을 힘주어 문지른다",
                 "better_decision": "물로 불린 뒤 닦는다",
@@ -263,7 +264,9 @@ class PromptConstructionTests(unittest.TestCase):
         self.assertIn("naturalness_pass", prompts["review"])
         self.assertIn("spoken_korean_valid", prompts["main_audit"])
         self.assertIn("category_balance_pass", prompts["review"])
-        self.assertIn("three candidate tips from materially different fields", prompts["main_draft"])
+        self.assertIn("compare at least three candidate tips: within SLOT FIELD", prompts["main_draft"])
+        self.assertIn("SLOT FIELD: " + codex_mailbox.AM_FIELD, prompts["main_draft"])
+        self.assertNotIn("in a row are food", prompts["main_draft"])
         self.assertIn("creator videos, practitioner", prompts["main_draft"])
         self.assertIn("Separate discovery from verification", prompts["main_draft"])
         self.assertIn("substantial original educational value", prompts["main_draft"])

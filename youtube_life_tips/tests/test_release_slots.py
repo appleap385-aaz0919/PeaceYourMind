@@ -14,13 +14,13 @@ DAY = date(2026, 10, 26)
 
 
 class ReleaseSlotTests(unittest.TestCase):
-    def test_rejected_candidates_preserve_media_and_stop_after_three(self):
+    def test_rejected_candidates_preserve_media_and_stop_at_the_candidate_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             folder = root / "work/daily/2026-10-26-manual"
             folder.mkdir(parents=True)
             request = {"date": str(DAY), "slot": "manual", "attempt": 2}
-            for number in (1, 2):
+            for number in range(1, m.MAX_CANDIDATES):
                 atomic_json(folder / "content.json", {"topic": f"topic {number}"})
                 (folder / "storyboard.png").write_bytes(bytes([number]))
                 self.assertTrue(m.prepare_next_candidate(request, "bad visual", root))
@@ -29,9 +29,9 @@ class ReleaseSlotTests(unittest.TestCase):
                 self.assertTrue((folder / f"rejected-candidates/{number}/storyboard.png").exists())
                 self.assertFalse((folder / "storyboard.png").exists())
             self.assertFalse(m.prepare_next_candidate(request, "bad visual", root))
-            self.assertEqual(len(request["rejected_candidates"]), 3)
+            self.assertEqual(len(request["rejected_candidates"]), m.MAX_CANDIDATES)
 
-    def test_third_final_rejection_is_cancelled_without_uploading(self):
+    def test_last_candidate_final_rejection_is_cancelled_without_uploading(self):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(m, "now_kst", return_value=datetime(2026, 10, 26, 12, tzinfo=m.KST)), \
              patch.object(m, "send_result_email", return_value=None), \
@@ -40,10 +40,10 @@ class ReleaseSlotTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "request.json"
             atomic_json(path, {"date": str(DAY), "slot": "manual", "publish_now": True,
-                               "candidate_attempt": 3})
+                               "candidate_attempt": m.MAX_CANDIDATES})
             result = m.process_request(path, root)
             self.assertEqual(result["status"], "cancelled", result)
-            self.assertEqual(result["candidate_attempts"], 3)
+            self.assertEqual(result["candidate_attempts"], m.MAX_CANDIDATES)
             external.assert_not_called()
 
     def test_budget_stop_records_current_failure_without_moving_an_upload_session(self):
@@ -70,17 +70,17 @@ class ReleaseSlotTests(unittest.TestCase):
              patch.object(m, "call_codex", side_effect=m.FinalReviewRejected("third topic rejected")):
             root = Path(tmp)
             request_path = root / "request.json"
-            atomic_json(request_path, {"date": str(DAY), "slot": "am", "publish_now": True,
-                                       "candidate_attempt": 2, "rejected_candidates": [{"candidate": 1, "topic": "first"}]})
-            second = root / "work/mailbox/runs/2026-10-26/candidates/2"
-            atomic_json(second / "main-draft.json", {"topic": "duplicate second", "scenes": []})
-            atomic_json(second / "review.json", {"approved": True})
-            atomic_json(second / "main-approve.json", {"approved": False, "reason": "duplicate topic"})
+            atomic_json(request_path, {"date": str(DAY), "slot": "am", "publish_now": True})
+            first = root / "work/mailbox/runs/2026-10-26"
+            atomic_json(first / "main-draft.json", {"topic": "duplicate second", "scenes": []})
+            atomic_json(first / "review.json", {"approved": True})
+            atomic_json(first / "main-approve.json", {"approved": False, "reason": "duplicate topic"})
             result = m.process_request(request_path, root)
             self.assertEqual(result["status"], "cancelled", result)
             saved = json.loads(request_path.read_text(encoding="utf-8"))
-            self.assertEqual(saved["candidate_attempt"], 3)
-            self.assertEqual(saved["rejected_candidates"][-2]["topic"], "duplicate second")
+            self.assertEqual(saved["candidate_attempt"], m.MAX_CANDIDATES)
+            self.assertEqual(saved["rejected_candidates"][0]["topic"], "duplicate second")
+            self.assertEqual(len(saved["rejected_candidates"]), m.MAX_CANDIDATES)
 
     def test_immediate_release_has_its_own_key_even_after_regular_failures(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(m, "preflight"):
@@ -113,7 +113,7 @@ class ReleaseSlotTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_receipt(receipt, str(DAY), "UC", "pm")
 
-    def test_no_eligible_topic_researches_three_times_without_images_or_upload(self):
+    def test_no_eligible_topic_researches_up_to_the_candidate_limit_without_images_or_upload(self):
         for draft in (
             {"status": "no_eligible_topic", "reason": "All candidates repeat previous tips"},
             {"date": str(DAY), "topic": "No eligible topic", "hook": "", "title": "",
@@ -135,8 +135,8 @@ class ReleaseSlotTests(unittest.TestCase):
                 self.assertEqual(result["status"], "skipped")
                 self.assertIn("no_eligible_topic: All candidates repeat previous tips", result["reason"])
                 self.assertEqual(result["stage"], "topic_selection")
-                self.assertEqual(json.loads(request.read_text())["candidate_attempt"], 3)
-                self.assertEqual(codex.call_count, 3)
+                self.assertEqual(json.loads(request.read_text())["candidate_attempt"], m.MAX_CANDIDATES)
+                self.assertEqual(codex.call_count, m.MAX_CANDIDATES)
                 external.assert_not_called()
 
     def test_both_releases_run_with_separate_artifacts_and_receipts(self):
@@ -146,6 +146,7 @@ class ReleaseSlotTests(unittest.TestCase):
             root = Path(tmp)
             plan = {"date": str(DAY), "season": "가을", "topic_strategy": "seasonal", "topic": "tip",
                     "category_choice_reason": "식품과 의류를 비교함",
+                    "format": "technique", "materials": [{"item": "물", "at_home": True}],
                     "hook": "hook", "title": "tip", "viewer_value": {
                         "common_approach": "a", "better_decision": "b", "why_it_matters": "c", "new_insight": "d",
                         "decision_points": [{"when": "first", "do": "check", "result": "known"},
@@ -155,7 +156,8 @@ class ReleaseSlotTests(unittest.TestCase):
                     "sources": [{"title": "source", "url": "https://example.org"} for _ in range(2)]}
             def stage(root_arg, run_dir, name, prompt, **kwargs):
                 daily = root / "work/daily" / run_dir.name
-                result = plan
+                slot_name = "pm" if run_dir.name.endswith("-pm") else "manual" if run_dir.name.endswith("-manual") else "am"
+                result = {**plan, "field": m.slot_field(DAY, slot_name) or "청소"}
                 if name == "main-refine-1" and run_dir.name.endswith("-pm"):
                     result = {**plan, "description": "Corrected source evidence and safety ordering."}
                 if name == "review" or name.startswith("final-review"):
@@ -245,9 +247,9 @@ class ReleaseSlotTests(unittest.TestCase):
              patch.object(m, "now_kst", return_value=datetime(2026, 10, 26, 15, tzinfo=m.KST)):
             root = Path(tmp)
             request = root / "request.json"
-            atomic_json(request, {"date": str(DAY), "slot": "pm", "candidate_attempt": 3,
-                                 "rejected_candidates": [{"candidate": 1, "stage": "topic_selection"},
-                                     {"candidate": 2, "stage": "final_review", "topic": "wire hanger",
+            atomic_json(request, {"date": str(DAY), "slot": "pm", "candidate_attempt": 2,
+                                 "rejected_candidates": [
+                                     {"candidate": 1, "stage": "final_review", "topic": "wire hanger",
                                       "reason": "invented joint", "video_created": True}]})
             def stage(_root, run_dir, name, prompt, **kwargs):
                 self.assertEqual(name, "main-draft")
@@ -260,8 +262,8 @@ class ReleaseSlotTests(unittest.TestCase):
             self.assertEqual(result["status"], "cancelled", result)
             self.assertEqual(result["stage"], "final_review")
             self.assertEqual(result["last_failure_stage"], "topic_selection")
-            self.assertEqual(len(result["candidate_results"]), 3)
-            self.assertEqual(result["candidate_results"][1]["reason"], "invented joint")
+            self.assertEqual(len(result["candidate_results"]), m.MAX_CANDIDATES)
+            self.assertEqual(result["candidate_results"][0]["reason"], "invented joint")
             external.assert_not_called()
 
 
