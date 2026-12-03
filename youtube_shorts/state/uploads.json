@@ -887,6 +887,11 @@
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
     "video_id": "2eG8d956C4M",
     "privacy": "private",
-    "publish_at": "2026-12-04T07:00:00+09:00"
+    "publish_at": "2026-12-04T07:00:00+09:00",
+    "success_email": {
+      "status": "attempted",
+      "run_url": "https://github.com/appleap385-aaz0919/PeaceYourMind/actions/runs/47178054019",
+      "at": "2026-12-04T03:50:03.007560+09:00"
+    }
   }
 }
