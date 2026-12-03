@@ -3,7 +3,7 @@
 생활꿀팁 최신 작업은 [2026-11-30 인수인계](youtube_life_tips/SESSION_2026-11-30.md)를 먼저 확인한다. 오프라인 메뉴판 번역 샘플은 로컬 제작·검수가 끝났고 유튜브에는 게시하지 않았다.
 
 작성 2026-08-18 (KST) · 개정 2026-10-02 (Phase 0~3 완료 · Phase 4 진행 중 · 서비스 가동 중 — https://appleap385-aaz0919.github.io/PeaceYourMind/)
-✅✅ **안드로이드 프로덕션 출시 완료**(2026-10-02 · 버전 100 · 2.143) → ✅✅ **버전 101 출시**(2026-10-21 · 2.149). 남은 것은 **AdMob 마무리**다 (3절).
+✅✅ **안드로이드 프로덕션 출시 완료**(2026-10-02 · 버전 100 · 2.143) → ✅✅ **버전 101 출시**(2026-10-21 · 2.149) → ✅✅ **버전 102 출시**(2026-12-03 · R8 · DEX 최적화 대응 · 2.151). 남은 것은 **AdMob 마무리**다 (3절).
 ✅ **Play 계정 판매자 상태가 「비판매자」로 반영된 화면을 확인했다**(2026-11-05 · 사용자 제공 화면 · 2.150). EEA·영국 배포 여부가 바뀌면 다시 검토한다.
 2026-08-31에 Capacitor 래핑 · 아이콘 · 구절 알림 · 알림 소리/진동이 들어왔다 (2.90~2.94절)
 2026-09-02에 AdMob이 붙고 **실제 광고 값으로 교체**됐다 (2.95~2.102절). 남은 것은 **Play 등록과 서명 키**다
@@ -15888,6 +15888,7 @@ build.yml         cron "30 9 * * *" (09:30 UTC = KST 18:30) · "30 21 * * *" (21
   확인하고 손댄다
 ⛔⛔ **출시 직후에 건드리지 않는다.** 기한이 1년 반 남았고, 난독화(minify/R8)를 켜면
   **예상 못 한 곳이 깨질 수 있다**(플러그인 리플렉션 · 브리지). 앱이 안정된 뒤 **별건**으로 다룬다
+→ 2026-12-02 착수 — release에 R8을 켜고 버전 102를 빌드했다 (2.151)
 ```
 
 #### ② Android 15 엣지-투-엣지 — 권장 조치 2건
@@ -16815,6 +16816,146 @@ npm test                   342/342 pass · fail 0
 
 ---
 
+### 2.151 DEX 코드 최적화 대응 — release에 R8을 켜고 버전 102를 빌드했다 (2026-12-02)
+
+사용자 지시(2026-12-02): "앱도 버전 올려서 대응해". 2.142 ①의 후속이다. 업로드와 게시는 지금까지처럼 사용자가 콘솔에서 한다.
+
+#### 변경 (커밋하지 않았다)
+
+| 파일 | 변경 |
+|---|---|
+| `app/android/app/build.gradle` | release `minifyEnabled false` → `true`. 기본 규칙 파일을 `proguard-android.txt` → `proguard-android-optimize.txt`로 바꿨다. 앞의 것은 최적화를 끈다(`-dontoptimize`). |
+| `app/android/app/proguard-rules.pro` | ⛔ Capacitor 어노테이션 타입 보존 규칙 셋(`com.getcapacitor.annotation.**` · `PluginMethod` · `NativePlugin`) — 아래 「첫 빌드는 시작 직후 죽었다」. `-keepattributes SourceFile,LineNumberTable` · `-renamesourcefileattribute SourceFile` — 충돌 보고에 줄 번호를 남긴다. |
+| `app/package.json` · `package-lock.json` | 0.1.1 → **0.1.2** (versionCode **102**) |
+| `HANDOFF.md` STATS 앱 블록 | `stats.py --write`로 버전 줄 한 줄만 바뀌었다(101 때와 같다). |
+
+- 플러그인 클래스·`@PluginMethod` 메서드·Cordova 클래스는 `capacitor-android`의 consumer 규칙이, `@JavascriptInterface`는 AGP 기본 규칙이 지킨다(`mapping/release/configuration.txt`에서 확인). ⛔ 그것만으로는 부족했다 — 어노테이션 타입 규칙을 더했다(아래).
+- ⛔ `shrinkResources`는 켜지 않았다. 알림 플러그인이 아이콘과 소리를 `getIdentifier`(이름 문자열)로 찾는다. 리소스 축소는 그 리소스를 지울 수 있다.
+
+#### 빌드
+
+```
+⚠ C 드라이브 여유 0바이트(12-02) — TMP·TEMP·java.io.tmpdir를 D:/jaehyuk.myung/android/tmp-build로 돌렸다
+   ⛔ 저장소 밖이었다 — 12-03 사용자 지적으로 내용 전부를 work/android-v102_2026-12-02/로 옮겼다.
+      다음부터 C를 피할 때도 저장소 안 work/ 아래를 쓴다(git이 무시하는 자리)
+절차   cd app && npm run sync:app
+      cd android && ./gradlew --no-daemon "-Dorg.gradle.jvmargs=-Xmx1536m -Djava.io.tmpdir=…"
+                     -Pkotlin.compiler.execution.strategy=in-process bundleRelease
+      (--no-daemon · in-process는 빌드 뒤 데몬이 메모리에 남지 않게 하려는 것이다)
+결과   BUILD SUCCESSFUL · verifyNoDemoAdIds ✅ · verifyReleaseSigning ✅ · minifyReleaseWithR8 ✅
+파일   app/android/app/build/outputs/bundle/release/app-release.aab
+      **6,792,869 바이트**(101은 7,793,405) · 2026-12-02 21:55
+      sha256 **4e29f93a852bb25bb390195c8781f02e37a1ed59b752fd63f1350fd901a4deec**
+백업   D:/jaehyuk.myung/claude_demo/Demo_29_PYM_key_backup/aab/pym-release-v102-vc102.aab — sha256 일치
+      v100 · v101 백업 sha256 그대로
+⛔ 21:13의 첫 빌드(sha256 38040b4c…e611ca6a · 6,791,682 바이트)는 **시작 직후 죽는다** — 아래.
+   백업에 먼저 들어갔던 그 파일은 21:55 빌드로 덮어썼다. 그 sha256의 AAB는 올리지 않는다
+```
+
+#### ⛔ 첫 빌드는 시작 직후 죽었다 — R8 full mode가 어노테이션 필드를 null로 접었다
+
+```
+증상   에뮬레이터에서 앱이 뜬 뒤 1~2초 만에 꺼진다
+       FATAL EXCEPTION: CapacitorPlugins · NullPointerException
+       at Bridge.getPermissionStates (1217행 annotation.permissions())
+       ← LocalNotificationsPlugin.checkPermissions ← 앱 시작 시 refreshSchedule(App.jsx 314행 부근)
+원인   DEX에는 @CapacitorPlugin 어노테이션이 그대로 있었다(dexdump -a로 확인).
+       없어진 것은 PluginHandle의 pluginAnnotation · legacyPluginAnnotation **필드**다(매핑에 없다).
+       AGP 8의 R8은 기본이 full mode다. full mode는 구현 클래스가 없는 인터페이스를
+       "만들어질 수 없다"고 보고, 그 타입의 필드를 지우고 읽는 자리를 null로 바꾼다.
+       어노테이션 객체는 런타임이 만들기 때문에 R8 눈에는 구현이 없다
+고침   proguard-rules.pro에 -keep @interface 규칙 셋 → 두 필드가 매핑에 돌아왔다(-> e · -> f)
+교훈   정적 검사(매핑·dexdump의 이름 보존)로는 이것을 못 잡았다. **실행해 봐야 보인다**
+```
+
+#### 검증
+
+```
+서명        keytool  CN=Peace in Mind, OU=Upload Key · SHA256 AF:23:…:DE:22 ✅ 2.125와 일치 · jar verified
+버전        병합 매니페스트 versionCode="102" · versionName="0.1.2"
+웹 자산     AAB base/assets/public 193 ↔ dist-app 191 — 191개 sha256 전부 동일 · 더 있는 2개는 cordova.js·cordova_plugins.js
+R8         클래스 5,793개 중 5,572개 이름이 바뀌었다(96%) — 101의 콘솔 수치는 난독화 1%였다
+보존 확인   capacitor.plugins.json의 두 classpath(AdMob · LocalNotificationsPlugin) 이름 그대로
+           두 플러그인의 @PluginMethod 메서드 이름 그대로(showBanner · schedule · requestPermissions …)
+           MessageHandler.postMessage(브리지) · MainActivity · DEX 안 "pymBack" 문자열 2개(101과 같다)
+열거형      BannerAdSizeEnum · PermissionState의 필드 이름은 바뀌었다. valueOf는 필드 이름이 아니라
+           생성자에 넘긴 이름 문자열로 찾는다 — 실행 확인에서 배너("BANNER")와 권한 확인이 동작했다
+매핑 파일   AAB 안 BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map(36MB)에 들어 있다
+게이트      verify_verses · fill_verses · messages_test · tagging_test · spread_test · stats(--write 뒤) 전부 exit 0
+           npm test 342/342 (규칙을 고친 뒤 다시 돌렸다)
+```
+
+#### ✅ 실행 확인 — 에뮬레이터 pym_phone_360 (2026-12-02 21:55 AAB)
+
+```
+APK     bundletool 1.18.1 build-apks --mode=universal로 그 AAB에서 뽑았다(디버그 키 서명)
+        work/android-v102_2026-12-02/uni102b/universal.apk(sha256 a36ba675…) · ⛔ 올리는 파일이 아니다
+        (21:13 빌드에서 뽑은 uni102 · pym102-universal.apks는 시작 직후 죽는 것이라 12-03에 지웠다)
+        기존 설치본(100 · 디버그 키) 위에 install -r — 데이터 유지
+시작     ✅ 첫 화면이 뜨고 프로세스가 남는다 · logcat에 FATAL 없음
+배너     ✅ 결과 화면 하단에 「Test Ad」(에뮬레이터는 테스트 기기로 잡힌다) · 실제 광고 단위 ID로 요청됐다
+        광고는 누르지 않았다(2.145)
+알림     ✅ 시작 시 예약 14건(12-03~12-16 09:00) · 토글 끄면 0건 · 켜면 14건
+        (dumpsys alarm의 TimedNotificationPublisher origWhen 고유값으로 셌다)
+뒤로가기  ✅ 결과 화면에서 back → 빈 입력 화면(2.147 번복판 그대로) · 앱은 살아 있다 → pymBack 동작
+버전     ✅ 「이 앱에 대해」 버전 0.1.2
+확인 못 함  알림이 실제로 떠서 탭했을 때 구절 화면이 열리는지 · 실기기
+```
+
+#### 실기기 — 사용자 확인 (2026-12-03)
+
+```
+APK     work/android-v102_2026-12-02/uni102b/universal.apk (위 에뮬레이터와 같은 파일)
+알림     ✅ 최근 앱 목록에서 앱을 닫은 상태에서 구절 알림이 정상적으로 왔다 (사용자 전달)
+        → R8 빌드에서도 TimedNotificationPublisher(매니페스트 수신기)가 앱 프로세스 없이 동작한다
+알림 탭  ✅ 알림을 탭하면 구절 화면이 열린다 (사용자 전달)
+★ 에뮬레이터에서 「확인 못 함」으로 남긴 두 항목이 실기기에서 닫혔다 — 102 실기기 확인 끝
+배너     ✅ 테스트 배너가 보인다 (사용자 전달 「보이는 것 같다」) — AdMob 시험 기기로 등록된 기기라서다(2.117 · AAID 기준)
+⚠ 미확인  권한 요청 팝업(새로 설치한 경우만 해당) · 재부팅 뒤 예약 복원 — 둘 다 위험은 낮다(어노테이션 보존 · 매니페스트 수신기)
+```
+
+#### 콘솔 — 프로덕션 새 버전 검토 화면 (2026-12-03 · 사용자 스크린샷)
+
+```
+App Bundle  102 (0.1.2) · API 24 이상 · 타깃 SDK 36 · ABI 전체 — 101을 대체한다
+지원 기기   12,689 (태블릿 6,936) · 더 이상 지원 안 됨 0 · 새로 지원 0 → R8로 기기 범위는 안 바뀌었다
+크기        신규 설치 3.5MB (**−3.74MB**) · 다운로드 1초(−2초) · 업데이트 2.31MB
+출시 노트   ko-KR 「앱 크기를 줄이고 내부 코드를 정리했습니다.」
+단계적 출시  설치된 기기 29 · 출시율 100% · 모든 대상 국가
+App Bundle 변경사항 탭 (102 ↔ 101)
+  DEX 코드 최적화   **높음** ↔ -        ★ 2.142 ① 「DEX 최적화」 경고의 대상 수치가 여기서 닫혔다
+  최적화·난독화·축소 비율  **91%** ↔ -   (세션의 dexdump 집계 96%는 클래스 이름 기준이라 콘솔 수치와 다르다)
+  R8 구성          R8 JSON 있음 ↔ -
+  압축 안 된 DEX    4.96MB ↔ 16.4MB · 다운로드 크기 3.5MB ↔ 7.24MB
+```
+
+#### ✅✅ 출시 — **2026-12-03 게시** (사용자 전달)
+
+```
+게시     버전 102(versionCode 102 · 0.1.2) · 2026-12-03 · 검토 통과 → 「변경사항 게시」 — 사용자가 콘솔에서 했다
+         출시율 100% · 모든 대상 국가 (검토 화면 기준) · 세션은 콘솔을 열지 않았다
+태그     **v102** (annotated) — 이 기록을 담은 커밋에 붙였다. 그 커밋의 앱 코드 = AAB를 빌드한 작업 트리
+         (앱 네 파일 모두 마지막 수정이 빌드 21:55 전이다 · 그 밖에 바뀐 것은 HANDOFF.md뿐)
+기록 없음  「확인 필요 문제」의 DEX 경고가 콘솔에서 사라졌는지 · 업로드 뒤 지문 대조 — 사용자 전달에 없었다
+되돌림   출시 중단(Halt)하면 101이 다시 배포된다 · 이미 102를 받은 기기는 101로 안 내려간다 → 그들에게는 103뿐이다
+```
+
+#### 남은 것
+
+```
+① 실기기 확인 권장 — 위 항목을 실기기에서 한 번 더(특히 알림이 떠서 탭했을 때)
+   → ✅ 12-03 닫힘 — 앱을 닫은 상태의 알림 수신 · 알림 탭 → 구절 화면 (사용자)
+② 콘솔 — 「확인 필요 문제」의 문구·기한 재확인 · 102 업로드 · 출시 노트 · 관리형 게시 버튼
+   App Bundle 탐색기에서 난독화 해제 파일이 붙었는지 본다
+   → ✅ 12-03 업로드 · 출시 노트 · 게시 (사용자) · DEX 최적화 「높음」(변경사항 탭)
+   ⚠ 남음: 「확인 필요 문제」에서 DEX 경고가 내려갔는지 · 난독화 해제 파일 표시 — 콘솔 반영에 시간이 걸릴 수 있다
+③ 게시 뒤 태그 v102 → ✅ 12-03 (사용자 지시 「커밋 + push + 태그」)
+④ 커밋 — 사용자 지시가 있을 때 → ✅ 12-03 앱 네 파일 + HANDOFF.md만 커밋했다 · youtube_life_tips 변경은 넣지 않았다
+⚠ 2.142의 "기한이 1년 반 남았고"는 계산 착오였다(09-25 기준 약 5개월). 당시 결정은 고치지 않는다
+```
+
+---
+
 ## 3. 다음 세션 할 일 — Phase 4 운영과 남은 과제
 
 > ⚠ **이 목록은 참고 자료이지 자동 착수 지시가 아니다.**
@@ -16860,6 +17001,7 @@ npm test                   342/342 pass · fail 0
 ⛔ 공개 테스트는 쓰지 않는다 · ⚠ 관리형 게시는 켜진 그대로다 — 다음 버전(102)도 검토 통과 뒤 **버튼을 한 번 더**
 ★ 광고 클릭 기준 — 개발자·테스터 ⛔ · 일반 사용자 ✅ (2.145)
 ⏱ 출시 후 별건 — DEX 난독화(기한 2027-02) · 엣지-투-엣지 확인(⑥ 때) (2.142)
+   → DEX 난독화 ▶ 2026-12-02 R8 켜고 **버전 102 AAB 빌드**(sha256 4e29f93a…) · 에뮬레이터 확인 ✅ · 실기기 확인 ✅(12-03) · ✅✅ **2026-12-03 게시** (2.151)
    ⚠ 엣지-투-엣지 실기기 확인(2.146 ④)은 **했다는 기록이 없다** — 10-21 「실기기 확인 끝」에 들었는지 세션은 모른다
 ```
 
@@ -17162,7 +17304,7 @@ Phase 4  사전 보강 · UI 개정 · 구절 확장                            
 ```
 앱 아이디    io.github.appleap385.peaceinmind
 표시 이름    Peace in Mind
-버전        0.1.1  (versionCode 101)
+버전        0.1.2  (versionCode 102)
 SDK        min 24 · compile 36 · target 36
 권한 선언    INTERNET · AD_ID
 권한 제거    SCHEDULE_EXACT_ALARM   (tools:node=remove)
