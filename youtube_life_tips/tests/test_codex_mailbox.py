@@ -232,6 +232,10 @@ class PromptConstructionTests(unittest.TestCase):
         self.assertIn("portrait 3:4", prompts["developer_image"])
         self.assertIn("2x2 grid of four equal portrait 3:4 cells", prompts["developer_image"])
         self.assertIn("SHEET TASK", prompts["developer_image"])
+        # The sandbox cannot read CODEX_HOME, so the session must not be told to save the file itself.
+        self.assertIn("FILE HANDOFF", prompts["developer_image"])
+        self.assertIn("A file you could not copy is not a failure", prompts["developer_image"])
+        self.assertNotIn("Save it exactly", prompts["developer_image"])
         self.assertIn("HISTORY INDEX", prompts["main_draft"])
         self.assertIn("candidate_pool", prompts["main_draft"])
         # Accepted cases are level references only; naming them pulled discovery toward the cases themselves.

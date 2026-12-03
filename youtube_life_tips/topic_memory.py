@@ -54,14 +54,55 @@ def user_rejections(root: Path) -> list[str]:
     return [item.strip(" :") for item in re.findall(r"^- \*\*(.+?)\*\*", match.group(1), flags=re.M)]
 
 
-def build_history_index(root: Path, exclude_dir: Path | None = None) -> list[dict[str, str]]:
+SCRIPT_FILES = ("narration.txt", "continuous-draft.txt", "source-draft.txt")
+
+
+def _script_summary(folder: Path) -> tuple[str, str] | None:
+    """Title and insight from a seen script that has no title field.
+
+    The 2026-11-10 Remotion drawer sample kept only spokenScript in metadata.json and a
+    narration.txt, so it never entered the index; on 12-02 a scheduled release reused its
+    topic, which the user had already moved away from.
+    """
+    metadata = _read_json(folder / "metadata.json")
+    texts = [str(metadata.get(key) or "") for key in ("spokenScript", "spoken_script")] if isinstance(metadata, dict) else []
+    for name in SCRIPT_FILES:
+        try:
+            texts.append((folder / name).read_text(encoding="utf-8"))
+        except OSError:
+            continue
+    for text in texts:
+        sentences = [part.strip() for part in re.split(r"(?<=[.?!])\s+", " ".join(text.split())) if part.strip()]
+        if sentences:
+            return sentences[0], " ".join(sentences[1:3])
+    return None
+
+
+def _excluded(exclude: Path | tuple[Path | None, ...] | None) -> set[Path]:
+    """Folders of the work being produced: its output and, for a manual run, the script it came from."""
+    items = exclude if isinstance(exclude, tuple) else (exclude,)
+    return {item.resolve() for item in items if item}
+
+
+def _attempt_of_excluded_script(folder: Path, excluded: set[Path]) -> bool:
+    """An earlier manual attempt rendered from the same shown script as the work being produced.
+
+    Each manual retry needs a new sample folder (70-minute deadline, plan hash), so without this
+    a retry after one failed attempt was reviewed as a duplicate of itself (2026-12-02 hem-tape-4).
+    """
+    marker = _read_json(folder / "production" / "manual-input.json")
+    source = marker.get("source") if isinstance(marker, dict) else None
+    return isinstance(source, str) and Path(source).resolve().parent in excluded
+
+
+def build_history_index(root: Path, exclude_dir: Path | tuple[Path | None, ...] | None = None) -> list[dict[str, str]]:
     """Published releases plus samples and previews the user has actually seen."""
     work = root / "work"
     entries: list[dict[str, str]] = []
-    excluded = exclude_dir.resolve() if exclude_dir else None
+    excluded = _excluded(exclude_dir)
     for receipt in sorted(work.glob("daily/*/upload.json")):
         folder = receipt.parent
-        if excluded and folder.resolve() == excluded:
+        if folder.resolve() in excluded:
             continue
         content = _read_json(folder / "content.json")
         if isinstance(content, dict):
@@ -70,7 +111,7 @@ def build_history_index(root: Path, exclude_dir: Path | None = None) -> list[dic
     seen_by_user = [("sample", path) for path in sorted(work.glob("samples/*"))]
     seen_by_user += [("preview", path) for path in sorted(work.glob("previews/*"))]
     for status, folder in seen_by_user:
-        if not folder.is_dir() or (excluded and folder.resolve() == excluded):
+        if not folder.is_dir() or folder.resolve() in excluded or _attempt_of_excluded_script(folder, excluded):
             continue
         for name in ("content.json", "plan.json", "production/approved.json", "metadata.json"):
             content = _read_json(folder / name)
@@ -78,6 +119,10 @@ def build_history_index(root: Path, exclude_dir: Path | None = None) -> list[dic
                 title, insight = _summary(content)
                 entries.append({"release": folder.name, "status": status, "title": title, "insight": insight})
                 break
+        else:
+            script = _script_summary(folder)
+            if script:
+                entries.append({"release": folder.name, "status": status, "title": script[0], "insight": script[1]})
     original = _read_json(work / "sample" / "metadata.json")
     if isinstance(original, dict) and (original.get("title") or original.get("topic")):
         title, insight = _summary(original)
@@ -88,7 +133,7 @@ def build_history_index(root: Path, exclude_dir: Path | None = None) -> list[dic
     return list(unique.values())
 
 
-def format_history_index(root: Path, exclude_dir: Path | None = None) -> str:
+def format_history_index(root: Path, exclude_dir: Path | tuple[Path | None, ...] | None = None) -> str:
     entries = build_history_index(root, exclude_dir)
     lines = [f"- {item['release']} [{item['status']}] {item['title'][:70]} — {item['insight'][:90]}"
              for item in entries]

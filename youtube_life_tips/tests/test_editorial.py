@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw
 from editorial import demo_storyboard_grid, normalize_storyboard_grid, validate_script, validate_comprehension
-from render_daily import (PHOTO_HEIGHT, PHOTO_TOP, checked_text_lines, fitted_text, fonts, load_panels,
-                          overlay_for_scene, place_photo, scene_layers, scene_panels, subtitle_pages,
-                          validate_layout, word_starts)
+from render_daily import (PHOTO_HEIGHT, PHOTO_TOP, break_cost, checked_text_lines, crossfade, fitted_text, fonts,
+                          load_panels, overlay_for_scene, place_photo, scene_layers, scene_panels, subtitle_lines,
+                          subtitle_pages, validate_layout, word_starts)
 import codex_mailbox as mailbox
 from reliability import atomic_json
 from video_limits import validate_duration
@@ -143,6 +143,75 @@ class EditorialTests(unittest.TestCase):
         fallback = word_starts(narration.split(), None, 6.0)
         self.assertEqual(fallback[0], 0.0)
         self.assertTrue(all(a <= b for a, b in zip(fallback, fallback[1:])))
+
+    def test_subtitle_pages_and_lines_break_at_phrase_boundaries(self):
+        """2026-12-01: width-filled pages showed "그 막에 덜 / 달라붙고요" and "조금씩 나오는 / 상태로"."""
+        draw = ImageDraw.Draw(Image.new("RGB", (720, 1280)))
+        _, subtitle_font, _ = fonts()
+        cases = {
+            "뜨거운 김 속에서 익히기 시작하면 겉쪽 흰자가 빨리 굳어 그 막에 덜 달라붙고요.":
+                ["뜨거운 김 속에서 익히기 시작하면", "겉쪽 흰자가 빨리 굳어 그 막에 덜 달라붙고요."],
+            "불을 끄고 뜸 들이지 말고 뚜껑 가장자리로 김이 조금씩 나오는 상태로 계속 쪄주세요.":
+                ["불을 끄고 뜸 들이지 말고", "뚜껑 가장자리로 김이 조금씩 나오는 상태로 계속 쪄주세요."],
+            "달걀 껍질에 흰자가 붙어 같이 뜯기는 일, 익히는 순서를 바꾸면 줄일 수 있어요.":
+                ["달걀 껍질에 흰자가 붙어 같이 뜯기는 일,", "익히는 순서를 바꾸면 줄일 수 있어요."],
+        }
+        for narration, expected in cases.items():
+            pages = subtitle_pages(narration, None, 6.0, draw, subtitle_font)
+            self.assertEqual([page["text"] for page in pages], expected)
+        # A sentence that fits on one page is never split.
+        self.assertEqual(len(subtitle_pages("물부터 끓여 김을 올리세요.", None, 3.0, draw, subtitle_font)), 1)
+        # Inside a page, the line break avoids leaving an adverb or a number at a line end.
+        for text in ("겉쪽 흰자가 빨리 굳어 그 막에 덜 달라붙고요.", "다 찐 달걀은 집게로 바로 얼음물에 옮겨 15분 식혀요."):
+            lines = subtitle_lines(text, draw, subtitle_font)
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(" ".join(lines), text)
+            self.assertLess(break_cost(lines[0].split()[-1]), 6.0, lines)
+
+    def test_breaks_keep_phrases_that_lack_a_particle_or_ending_together(self):
+        """2026-12-02: "반 / 센티", "새어 / 나와", "바느질 / 자국", "씻을 ‖ 땐" and "열 수 / 있는" still split."""
+        bound = [("반", "센티쯤"), ("시간", "반에서"), ("새어", "나와"), ("눌러", "주면"), ("씻을", "땐"), ("수", "있는"),
+                 ("빨대", "밖에서"), ("잡고", "있어야"), ("넣지", "마세요"), ("이십사", "시간"), ("3밀리미터", "정도로")]
+        leaning = [("바느질", "자국"), ("올린", "천"), ("식용", "베이킹소다를"), ("입는", "티셔츠"), ("냄새", "때문에")]
+        free = [("물을", "반"), ("고기는", "결을"), ("버섯에서", "나온"), ("종이를", "반으로"), ("펼쳐지고,", "바닥의")]
+        for word, following in bound:
+            self.assertEqual(break_cost(word, following), 6.0, (word, following))
+        for word, following in leaning:
+            self.assertEqual(break_cost(word, following), 3.0, (word, following))
+        for word, following in free:
+            self.assertLessEqual(break_cost(word, following), 1.5, (word, following))
+        draw = ImageDraw.Draw(Image.new("RGB", (720, 1280)))
+        _, subtitle_font, _ = fonts()
+        # A page whose only fitting line break splits a phrase ends elsewhere, and a page still ends at the comma.
+        cases = {
+            "끝에 바짝 대면 녹은 접착제가 새어 나와 겉에 자국이 남을 수 있어요.":
+                [["끝에 바짝 대면", "녹은 접착제가 새어 나와"], ["겉에 자국이 남을 수 있어요."]],
+            "450그램 정도는 한 시간 반에서 두 시간쯤 걸리지만, 크기와 지방에 따라 달라요.":
+                [["450그램 정도는 한 시간 반에서", "두 시간쯤 걸리지만,"], ["크기와 지방에 따라 달라요."]],
+            "바닥에 고인 물이 없어졌을 때 식용유 반 작은술을 넣어 고루 묻혀요.":
+                [["바닥에 고인 물이 없어졌을 때"], ["식용유 반 작은술을", "넣어 고루 묻혀요."]],
+        }
+        for narration, expected in cases.items():
+            pages = subtitle_pages(narration, None, 6.0, draw, subtitle_font)
+            self.assertEqual([subtitle_lines(page["text"], draw, subtitle_font) for page in pages], expected)
+
+    def test_scene_change_dissolves_the_photo_but_switches_text_at_once(self):
+        """2026-12-02 pm: a whole-frame blend overlapped the two scenes' subtitles at 10.0 s and 40.0 s."""
+        scenes = []
+        for i, (color, text) in enumerate((("red", "이전 장면 자막이에요."), ("blue", "다음 장면 자막이에요."))):
+            canvas, photo, offset = scene_layers(Image.new("RGB", (600, 900), color))
+            scenes.append(overlay_for_scene(place_photo(canvas, photo, offset), text, "제목", i, *fonts(), 2,
+                                            f"장면 {i + 1}"))
+        outgoing, incoming = scenes
+        frame = crossfade(outgoing, incoming, 0.5)
+        photo_box = (0, PHOTO_TOP, 720, PHOTO_TOP + PHOTO_HEIGHT)
+        difference = ImageChops.difference(frame, incoming)
+        # Heading, subtitle and counter are exactly the incoming scene's; only the photo box is mixed.
+        self.assertIsNone(difference.crop((0, 0, 720, PHOTO_TOP)).getbbox())
+        self.assertIsNone(difference.crop((0, PHOTO_TOP + PHOTO_HEIGHT, 720, 1280)).getbbox())
+        red, _, blue = frame.getpixel((360, PHOTO_TOP + PHOTO_HEIGHT // 2))
+        self.assertTrue(100 < red < 160 and 100 < blue < 160, (red, blue))
+        self.assertIsNotNone(ImageChops.difference(frame, incoming).crop(photo_box).getbbox())
 
     def test_shifted_storyboard_row_divider_does_not_leak_next_scene(self):
         with tempfile.TemporaryDirectory() as tmp:

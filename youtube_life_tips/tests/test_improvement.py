@@ -20,14 +20,49 @@ class ImprovementTests(unittest.TestCase):
             cutoff = self.now + timedelta(hours=3)
             deadline = i.release_deadline(run, self.now, cutoff)
             child = run / "candidates/2"
+            self.assertEqual(deadline, self.now + timedelta(minutes=70))
             self.assertEqual(i.release_deadline(child, self.now + timedelta(minutes=50), cutoff), deadline)
             with self.assertRaisesRegex(i.ImprovementLimitReached, "time budget"):
-                i.release_deadline(child, self.now + timedelta(minutes=60), cutoff)
+                i.release_deadline(child, self.now + timedelta(minutes=i.MAX_RELEASE_MINUTES), cutoff)
 
     def test_scheduled_cutoff_is_stricter_than_total_time_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
             cutoff = self.now + timedelta(minutes=10)
             self.assertEqual(i.release_deadline(Path(tmp), self.now, cutoff), cutoff)
+
+    def test_rejected_candidate_is_replaced_only_while_twenty_minutes_remain(self):
+        for elapsed, expected_calls, stage in ((50, 3, "final_review"), (51, 1, "improvement_limit")):
+            with self.subTest(minutes_left=i.MAX_RELEASE_MINUTES - elapsed), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                run = root / "work/mailbox/runs/2026-11-17-pm"
+                i.release_deadline(run, self.now - timedelta(minutes=elapsed), self.now + timedelta(hours=3))
+                path = root / "request.json"
+                atomic_json(path, {"date": "2026-11-17", "slot": "pm", "publish_now": True})
+                with patch.object(m, "now_kst", return_value=self.now), \
+                     patch.object(m, "send_result_email", return_value=None), \
+                     patch.object(m, "preflight", side_effect=m.FinalReviewRejected("weak payoff")) as preflight:
+                    result = m.process_request(path, root)
+                self.assertEqual(preflight.call_count, expected_calls)
+                self.assertEqual((result["status"], result["stage"]), ("cancelled", stage))
+                request = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(len(request["rejected_candidates"]), expected_calls)
+                if stage == "improvement_limit":
+                    self.assertIn("no time for a new candidate (19.0 min left", result["reason"])
+                    self.assertNotIn("candidate_attempt", request)
+                    self.assertFalse((root / "work/daily/2026-11-17-pm/rejected-candidates").exists())
+
+    def test_manual_render_gets_the_same_time_budget_as_a_scheduled_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = root / "work/previews/x/plan.json"
+            atomic_json(plan, {"topic": "t", "scenes": []})
+            with patch.object(m, "now_kst", return_value=self.now), patch.object(m, "validate_plan"), \
+                 patch.object(m, "validate_local_runtime"), patch.object(m, "build_prompts", return_value={}), \
+                 patch.object(m, "add_topic_memory"), \
+                 patch.object(m, "produce_reviewed_video", side_effect=RuntimeError("stop")) as produce:
+                with self.assertRaisesRegex(RuntimeError, "stop"):
+                    m.render_selected_plan(plan, root / "work/samples/x", root)
+            self.assertEqual(produce.call_args.args[-1], self.now + timedelta(minutes=i.MAX_RELEASE_MINUTES))
 
     def test_image_budget_counts_failed_or_uncertain_calls_across_candidates(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,7 +116,7 @@ class ImprovementTests(unittest.TestCase):
             i.release_deadline(run, self.now, self.now + timedelta(hours=3))
             path = root / "request.json"
             atomic_json(path, {"date": "2026-11-17", "slot": "pm"})
-            with patch.object(m, "now_kst", return_value=self.now + timedelta(minutes=61)), \
+            with patch.object(m, "now_kst", return_value=self.now + timedelta(minutes=i.MAX_RELEASE_MINUTES + 1)), \
                  patch.object(m, "send_result_email", return_value=None), \
                  patch.object(m, "preflight") as preflight, patch.object(m, "call_codex") as codex:
                 result = m.process_request(path, root)
@@ -95,7 +130,7 @@ class ImprovementTests(unittest.TestCase):
             root = Path(tmp)
             run = root / "work/mailbox/runs/2026-11-17-pm"
             i.release_deadline(run, self.now, self.now + timedelta(hours=3))
-            with patch.object(m, "now_kst", return_value=self.now + timedelta(minutes=60)), \
+            with patch.object(m, "now_kst", return_value=self.now + timedelta(minutes=i.MAX_RELEASE_MINUTES)), \
                  patch.object(m, "send_result_email", return_value=None):
                 result = m.retry_report(self.now.date(), {"slot": "pm", "attempt": 1}, RuntimeError("HTTP 503"), root)
             self.assertEqual(result["status"], "failed")

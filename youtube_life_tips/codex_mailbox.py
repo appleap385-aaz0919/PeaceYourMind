@@ -28,7 +28,8 @@ from editorial import (STORYBOARD_MIN_ASPECT, PANELS_PER_SHEET, demo_storyboard_
                        normalize_storyboard_grid, sheet_scene_indices, validate_script, validate_comprehension)
 from video_limits import MIN_DURATION_SECONDS, MAX_DURATION_SECONDS, validate_duration
 from improvement import (ImprovementLimitReached, release_deadline, reserve_call,
-                         correction_feedback, record_failure, budget_path, is_image_stage)
+                         correction_feedback, record_failure, budget_path, is_image_stage,
+                         MAX_RELEASE_MINUTES, MIN_NEW_CANDIDATE_MINUTES, minutes_left)
 from scene_direction import prepare_scene_direction, plan_hash
 from topic_memory import format_balance, format_history_index, format_pool, mark_pool, merge_draft_candidates
 
@@ -61,6 +62,14 @@ VIEWER_QUALITY_REASONS = (
 # Codex reports plan exhaustion with different wording; all of them stop the release without retrying.
 QUOTA_MARKERS = ("usage limit", "out of credits", "add credits", "purchase more credits", "insufficient_quota")
 SHEET_NAME = re.compile(r"^storyboard(?:-(\d+))?\.png$")
+# The session cannot read CODEX_HOME, where ImageGen saves, so the runner owns the copy and the
+# session checks the panels in the image the tool showed it (see collect_generated_image).
+IMAGE_HANDOFF = (
+    "FILE HANDOFF: built-in ImageGen keeps its output under CODEX_HOME/generated_images, and the sandbox blocks "
+    "that folder on purpose because it also holds the login. Do not try to copy, open, re-encode or rewrite the "
+    "generated file, do not write base64 or any substitute image, and do not open skill files under CODEX_HOME. "
+    "When your session ends, the runner copies the newest image you generated and checks its dimensions. "
+)
 
 
 def quota_error(output: str) -> str | None:
@@ -107,13 +116,14 @@ def storyboard_digest(paths: list[Path]) -> str:
     return digest.hexdigest()
 
 
-def recover_generated_image(root: Path, log_path: Path, target: Path) -> Path | None:
-    """Copy the image a Codex session generated when its sandbox was denied the copy itself.
+def collect_generated_image(root: Path, log_path: Path, target: Path) -> Path | None:
+    """Copy the newest image a Codex session generated into the release folder.
 
     Built-in ImageGen writes to CODEX_HOME/generated_images/<thread id>/. The Windows sandbox
-    has intermittently denied reading that folder (2026-11-20, 11-23, 11-30), so the session
-    reported a generated but unsaved image and the candidate lost its only call for that sheet.
-    The runner is not sandboxed and the thread id ties the file to exactly this stage.
+    denies the session any read of CODEX_HOME on purpose, because auth.json lives there, so
+    every session copy failed (2026-11-20, 11-23, 11-30, and both sheets on 12-01) and one
+    session wrote the PNG back out as base64 instead. The copy is the runner's job: it is not
+    sandboxed, and the thread id in the stage log ties the file to exactly this stage.
     """
     try:
         lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -137,6 +147,24 @@ def recover_generated_image(root: Path, log_path: Path, target: Path) -> Path | 
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(images[-1], target)
     return images[-1]
+
+
+def hand_off_generated_image(root: Path, run_dir: Path, stage: str, target: Path, fresh: bool) -> dict:
+    """Save an image stage's generated file to target and return the handoff record.
+
+    Only a session that just ran may overwrite target. On a resumed run the file may already
+    hold a targeted repair, which must not be replaced by the original generation; it is
+    copied again only if it is missing.
+    """
+    handoff = run_dir / f"{stage}-handoff.json"
+    if fresh or not target.is_file():
+        copied = collect_generated_image(root, run_dir / f"{stage}.log", target)
+        if copied:
+            atomic_json(handoff, {"copied_by_runner_from": str(copied), "saved_path": str(target)})
+    try:
+        return json.loads(handoff.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def failed_scene_numbers(audit: dict, scene_count: int) -> list[int]:
@@ -526,7 +554,8 @@ def call_codex(
     image: Path | None = None,
     deadline: datetime | None = None,
 ) -> Path:
-    deadline = reserve_call(run_dir, stage, now_kst(), deadline or now_kst() + timedelta(hours=1))
+    deadline = reserve_call(run_dir, stage, now_kst(),
+                            deadline or now_kst() + timedelta(minutes=MAX_RELEASE_MINUTES))
     exe = codex_executable(root)
     final_path = run_dir / f"{stage}.json"
     args = [
@@ -564,7 +593,7 @@ def call_codex(
             raise WorkflowSkipped("ImageGen timed out; its completion is uncertain and it will not be called twice") from exc
         final_path.unlink(missing_ok=True)
         if timeout < CODEX_TIMEOUT_SECONDS:
-            # The stage was cut short by the release's 60-minute budget or publishing cutoff,
+            # The stage was cut short by the release's time budget or publishing cutoff,
             # not by its own 15-minute limit; a retry would face the same exhausted deadline.
             raise ImprovementLimitReached(
                 f"release time budget exhausted during {stage} ({timeout / 60:.1f} min were left)") from exc
@@ -735,17 +764,20 @@ def _edit_storyboard_image(root: Path, run_dir: Path, day_dir: Path, audit: dict
             "No downloaded media, image API, code-drawn substitutes, generated letters or logos. "
             "Keep the original whole-canvas dimensions, aspect ratio, and grid, including portrait 3:4 photo grids; "
             "width must remain at least 768, height at least 1152, and height/width at least 1.25. "
-            f"Save the edited image to {output}, preserving {storyboard.name}. Inspect the actual corrected panels. "
-            "Return ONLY JSON: status:ok|failed, built_in_imagegen_edit_called:boolean, saved_path, "
+            + IMAGE_HANDOFF + f"After your session the runner saves the edited image to {output}, preserving "
+            f"{storyboard.name}. Inspect the corrected panels, and every other panel for regressions, in the image "
+            "ImageGen returned to you. "
+            "Return ONLY JSON: status:ok|failed, built_in_imagegen_edit_called:boolean, "
             "targeted_scenes, failure_reason if failed. CORRECTION PLAN: "
             + json.dumps(correction_feedback("visual", audit), ensure_ascii=False)
         )
         call_codex(root, run_dir, stage, prompt, image=storyboard, deadline=deadline)
+        fresh = True
+    else:
+        fresh = False
     result = parse_json_response(receipt)
-    if result.get("built_in_imagegen_edit_called") is True and not output.is_file():
-        recovered = recover_generated_image(root, run_dir / f"{stage}.log", output)
-        if recovered:
-            result = {**result, "runner_recovered_from": str(recovered)}
+    if result.get("built_in_imagegen_edit_called") is True:
+        result = {**result, **hand_off_generated_image(root, run_dir, stage, output, fresh)}
     if result.get("built_in_imagegen_edit_called") is not True or not output.is_file():
         raise WorkflowSkipped("targeted ImageGen repair failed: " + str(result.get("failure_reason", "no verified edit")))
     # A saved edit with reported visual concerns still needs the independent final audit.
@@ -799,9 +831,14 @@ def make_render_contact_sheet(video_path: Path, day_dir: Path, metadata: dict[st
     return output
 
 
-def add_topic_memory(prompts: dict[str, str], root: Path, day_dir: Path, now: datetime) -> None:
-    """Append the runner-built history (and the carried-over candidate pool for discovery)."""
-    history = format_history_index(root, day_dir)
+def add_topic_memory(prompts: dict[str, str], root: Path, day_dir: Path, now: datetime,
+                     source_dir: Path | None = None) -> None:
+    """Append the runner-built history (and the carried-over candidate pool for discovery).
+
+    source_dir is the folder of a manual script shown to the user. It is history for other
+    releases, but on 12-02 the review rejected that very script as a duplicate of itself.
+    """
+    history = format_history_index(root, (day_dir, source_dir))
     for name in ("main_draft", "review", "main_audit"):
         prompts[name] += history
     balance = format_balance(root, day_dir)
@@ -1221,13 +1258,15 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "a soaking scene must show water above and covering the entire soil mass while leaves remain above water). "
             "Do not substitute a partial, nearby, or ambiguous state for the specified result. Do not show a prohibited "
             "action or a product being applied before its test. "
-            "Save it exactly to the path named in the SHEET TASK, inside the project folder " + str(day_dir) + ". "
-            "Do not call an image API or substitute code-drawn/downloaded images. If ImageGen is unavailable "
-            "or cannot save the file, report failure and stop. Inspect the saved dimensions before reporting status=ok. "
-            "Read the approved plan from disk at "
+            + IMAGE_HANDOFF + "It saves the sheet to the path named in the SHEET TASK, inside the project folder "
+            + str(day_dir) + ". "
+            "Do not call an image API or substitute code-drawn/downloaded images. If ImageGen is unavailable, "
+            "refuses or reaches a limit, report failure and stop. Inspect every panel in the image ImageGen returned "
+            "to you before reporting. Read the approved plan from disk at "
             f"{run_dir / 'approved.json'}. After generation, output ONLY JSON with "
-            "built_in_imagegen_called (boolean), saved_path (string), and status (\"ok\" or \"failed\"). "
-            "If status is failed, also include failure_reason describing the exact unmet condition and observed dimensions.\n\n"
+            "built_in_imagegen_called (boolean) and status (\"ok\" when every panel passes your inspection, otherwise "
+            "\"failed\"). If status is failed, also include failure_reason naming each failing scene number with its "
+            "required versus observed state. A file you could not copy is not a failure.\n\n"
         ),
         "main_audit": common + (
             "ROLE: MAIN SESSION — perform the final independent review before publishing. The attached "
@@ -1490,24 +1529,21 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
             task = (f"\nSHEET TASK: sheet {number} of {len(sheets)}. Its cells, in row-major order, show scenes "
                     f"{indices[0] + 1}-{indices[-1] + 1} of approved.json"
                     + (f"; the remaining {blank} cell(s) stay plain white" if blank else "")
-                    + f". Save the image exactly to {sheet}.")
+                    + f". The runner saves this sheet to {sheet}.")
             if number > 1:
                 task += (" The attached image is sheet 1 of this same video: keep the same objects, materials, hands, "
                          "clothing, lighting and background so all scenes look continuous. Do not copy its panels.")
             image_result = call_codex(root, run_dir, stage, prompts["developer_image"] + task,
                                       image=sheets[0] if number > 1 else None, deadline=deadline)
+            fresh = True
+        else:
+            fresh = False
         receipt = parse_json_response(image_result)
         if receipt.get("built_in_imagegen_called") is not True:
             detail = receipt.get("failure_reason") or receipt.get("reason")
             raise WorkflowSkipped(f"developer ImageGen failed on sheet {number}: " + str(detail) if detail else
                                   f"developer session did not confirm a built-in ImageGen call for sheet {number}")
-        if not sheet.is_file():
-            recovered = recover_generated_image(root, run_dir / f"{stage}.log", sheet)
-            if recovered:
-                receipt = {**receipt, "status": "failed", "runner_recovered_from": str(recovered),
-                           "failure_reason": "The session generated the sheet but its sandbox could not copy it; "
-                                             "the runner copied the generated file. Panels were not self-checked."}
-                atomic_json(run_dir / f"{stage}-recovered.json", receipt)
+        receipt = {**receipt, **hand_off_generated_image(root, run_dir, stage, sheet, fresh)}
         # A valid saved image with visual concerns still needs independent audit and bounded repair.
         sheet_receipts.append({**receipt, "sheet": number, "sha256": validate_new_storyboard(sheet, day_dir, root)})
     concerns = [f"sheet {item['sheet']}: {item['failure_reason']}" for item in sheet_receipts
@@ -1855,6 +1891,15 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
                             {"candidate_results": request.get("rejected_candidates", [])}, root=root, slot=slot)
     except FinalReviewRejected as exc:
         update_pool_selection(root, run_dir, "rejected", key, str(exc))
+        left = minutes_left(run_dir, now_kst())
+        if candidate < 3 and left < MIN_NEW_CANDIDATE_MINUTES:
+            # Record the judged candidate, but do not start one that cannot finish in time.
+            prepare_next_candidate(request, str(exc), root, allow_next=False)
+            atomic_json(request_file, request)
+            return write_report(day, "cancelled", "improvement_limit",
+                                f"no time for a new candidate ({left:.1f} min left, {MIN_NEW_CANDIDATE_MINUTES} needed); "
+                                f"candidate {candidate} rejected: {exc}",
+                                {"candidate_results": request.get("rejected_candidates", [])}, root=root, slot=slot)
         if prepare_next_candidate(request, str(exc), root):
             atomic_json(request_file, request)
             return process_request(request_file, root)
@@ -1905,11 +1950,13 @@ def render_selected_plan(plan_file: Path, output_dir: Path | None = None, root: 
     atomic_json(run_dir / "draft.json", plan)
     validate_local_runtime(root)
     prompts = build_prompts(day, run_dir, day_dir, "manual")
-    add_topic_memory(prompts, root, day_dir, now_kst())
+    seen = [(root / "work" / name).resolve() for name in ("previews", "samples")]
+    source_dir = plan_file.parent if plan_file.parent.parent in seen else None
+    add_topic_memory(prompts, root, day_dir, now_kst(), source_dir)
     if (run_dir / "approved.json").exists():
         plan = parse_json_response(run_dir / "approved.json")
     production = produce_reviewed_video(plan, day, "manual", root, run_dir, day_dir, prompts,
-                                        now_kst() + timedelta(hours=1))
+                                        now_kst() + timedelta(minutes=MAX_RELEASE_MINUTES))
     result = {"status": "rendered", "video": str(production["video_path"]),
               "tiktok_mp4": str(production["tiktok_copy"]), "topic": production["approved"]["topic"],
               "duration_seconds": production["metadata"].get("duration_seconds"),
@@ -1944,6 +1991,19 @@ def recover_processing_requests(root: Path = ROOT) -> None:
             logging.exception("could not recover processing request %s", request_file.name)
 
 
+def watcher_source_digest(source_dir: Path | None = None) -> str:
+    """Digest of every project module the watcher runs, not only this file.
+
+    The watcher imports topic_memory, editorial, improvement and others in-process. Hashing
+    only codex_mailbox.py left a change to those modules unloaded until this file changed too.
+    """
+    digest = hashlib.sha256()
+    for path in sorted((source_dir or Path(__file__).resolve().parent).glob("*.py")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def watch_loop(root: Path = ROOT, poll_seconds: float = POLL_SECONDS, once: bool = False) -> None:
     inbox = root / "work" / "mailbox" / "inbox"
     processing = root / "work" / "mailbox" / "processing"
@@ -1964,13 +2024,13 @@ def watch_loop(root: Path = ROOT, poll_seconds: float = POLL_SECONDS, once: bool
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
                 raise RuntimeError("mailbox watcher is already running") from exc
-        source_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        source_hash = watcher_source_digest()
         atomic_json(root / "state" / "watcher-version.json", {"pid": os.getpid(), "source_sha256": source_hash,
                     "codex_home": codex_environment(root).get("CODEX_HOME", str(Path.home() / ".codex"))})
         recover_processing_requests(root)
         logging.info("watcher ready; bounded retries and upload receipt recovery enabled")
         while True:
-            if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != source_hash:
+            if watcher_source_digest() != source_hash:
                 raise RuntimeError("watcher source changed; Task Scheduler will restart with the new code")
             requests = sorted(inbox.glob("*.json"))
             if requests:

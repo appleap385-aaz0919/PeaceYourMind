@@ -112,6 +112,89 @@ class TopicMemoryTests(unittest.TestCase):
             excluded = memory.format_history_index(root, root / "work/daily/2026-11-28")
             self.assertNotIn("두부조림", excluded)
 
+    def test_seen_script_without_a_title_field_still_enters_the_history(self):
+        """12-02: the 11-10 Remotion drawer sample had only spokenScript, so a release reused its topic."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            remotion = root / "work/samples/2026-11-10-remotion"
+            remotion.mkdir(parents=True)
+            atomic_json(remotion / "metadata.json", {"fps": 15, "spokenScript": "뻑뻑한 나무 서랍, 양초로 부드럽게 해볼까요? "
+                                                                                 "맞닿는 면에 얇게 바르는 방법이에요."})
+            preview = root / "work/previews/2026-11-12-floss-hook-script"
+            preview.mkdir(parents=True)
+            (preview / "source-draft.txt").write_text("접착 후크 탭이 끊어졌나요? 치실을 써볼 수 있습니다.", encoding="utf-8")
+            (root / "work/previews/crop-check").mkdir(parents=True)
+            text = memory.format_history_index(root)
+            self.assertIn("2026-11-10-remotion [sample] 뻑뻑한 나무 서랍, 양초로 부드럽게 해볼까요?", text)
+            self.assertIn("맞닿는 면에 얇게 바르는 방법이에요.", text)
+            self.assertIn("2026-11-12-floss-hook-script [preview] 접착 후크 탭이 끊어졌나요?", text)
+            self.assertNotIn("crop-check", text)
+
+    def test_manual_render_does_not_treat_its_own_shown_script_as_history(self):
+        """12-02: the door-closer script was saved as a preview, and its review rejected it as a duplicate."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            preview = root / "work/previews/2026-12-02-door-closer"
+            preview.mkdir(parents=True)
+            plan = {"title": "현관문이 쾅 닫힌다면", "scenes": [{"narration": "a"}, {"narration": "b"}]}
+            atomic_json(preview / "plan.json", plan)
+            other = root / "work/previews/2026-12-01-other"
+            other.mkdir(parents=True)
+            atomic_json(other / "plan.json", {"title": "다른 미리보기 소재"})
+            seen = {}
+
+            def produce(plan, day, slot, root_, run_dir, day_dir, prompts, deadline):
+                seen.update(prompts)
+                raise m.WorkflowSkipped("stop after prompts")
+
+            prompts = {"main_draft": "", "review": "", "main_audit": ""}
+            with patch.object(m, "validate_plan"), patch.object(m, "validate_local_runtime"), \
+                    patch.object(m, "build_prompts", return_value=prompts), \
+                    patch.object(m, "produce_reviewed_video", side_effect=produce):
+                with self.assertRaises(m.WorkflowSkipped):
+                    m.render_selected_plan(preview / "plan.json", root / "work/samples/2026-12-02-door", root)
+            self.assertNotIn("현관문이 쾅 닫힌다면", seen["review"])
+            self.assertIn("다른 미리보기 소재", seen["review"])
+            # Other releases still see the shown script as history.
+            self.assertIn("현관문이 쾅 닫힌다면", memory.format_history_index(root))
+
+    def test_manual_retry_does_not_treat_earlier_attempts_of_the_same_script_as_history(self):
+        """12-02 evening: hem-tape-4 was rejected as a duplicate of hem-tape and hem-tape-2, its own failed attempts.
+
+        Each retry needs a new folder (70-minute deadline, plan hash), so every retry after one failure met itself.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            preview = root / "work/previews/2026-12-02-hem-tape"
+            preview.mkdir(parents=True)
+            atomic_json(preview / "plan.json", {"title": "수선 테이프로 바지 기장 줄이기",
+                                                "scenes": [{"narration": "a"}, {"narration": "b"}]})
+            for name, title in (("2026-12-02-hem-tape", "바지 기장 첫 시도"), ("2026-12-02-hem-tape-2", "바지 기장 둘째 시도")):
+                production = root / "work/samples" / name / "production"
+                production.mkdir(parents=True)
+                atomic_json(production / "manual-input.json", {"plan_sha256": name, "source": str(preview / "plan.json")})
+                atomic_json(production / "approved.json", {"title": title, "topic": title})
+            other = root / "work/samples/2026-12-01-other/production"
+            other.mkdir(parents=True)
+            atomic_json(other / "manual-input.json", {"plan_sha256": "x", "source": str(root / "work/previews/x/plan.json")})
+            atomic_json(other / "approved.json", {"title": "다른 수동 샘플"})
+            text = memory.format_history_index(root, (root / "work/samples/2026-12-02-hem-tape-4", preview))
+            self.assertNotIn("바지 기장 첫 시도", text)
+            self.assertNotIn("바지 기장 둘째 시도", text)
+            self.assertIn("다른 수동 샘플", text)
+            # A scheduled release still sees those attempts.
+            self.assertIn("바지 기장 둘째 시도", memory.format_history_index(root, root / "work/daily/2026-12-03"))
+
+    def test_watcher_restarts_when_any_project_module_changes(self):
+        """Hashing only codex_mailbox.py left a topic_memory.py fix unloaded by the running watcher."""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / "codex_mailbox.py").write_text("a = 1\n", encoding="utf-8")
+            (source / "topic_memory.py").write_text("b = 1\n", encoding="utf-8")
+            before = m.watcher_source_digest(source)
+            (source / "topic_memory.py").write_text("b = 2\n", encoding="utf-8")
+            self.assertNotEqual(m.watcher_source_digest(source), before)
+
     def test_eligible_candidates_carry_over_and_failures_retire_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -209,7 +292,7 @@ class StoryboardSheetTests(unittest.TestCase):
         self.assertEqual(m.failed_scene_numbers({"issues": ["65~90초 범위"]}, 8), [])
 
     def test_runner_copies_a_generated_sheet_the_sandbox_could_not_save(self):
-        """2026-11-30 sample: sheet 2 was generated, but the session's copy was denied and it was lost."""
+        """2026-11-30 sample and both 12-01 sheets: the sandbox denies the session any read of CODEX_HOME."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             home = root / "codex-home"
@@ -221,12 +304,40 @@ class StoryboardSheetTests(unittest.TestCase):
             log.write_text(json.dumps({"type": "thread.started", "thread_id": "01abc-thread"}) + "\n", encoding="utf-8")
             target = root / "daily/storyboard-2.png"
             with patch.object(m, "codex_environment", return_value={"CODEX_HOME": str(home)}):
-                source = m.recover_generated_image(root, log, target)
+                source = m.collect_generated_image(root, log, target)
                 self.assertEqual(source.parent.name, "01abc-thread")
                 with Image.open(target) as copied:
                     self.assertEqual(copied.getpixel((5, 5)), (255, 165, 0))
                 log.write_text(json.dumps({"type": "thread.started", "thread_id": "missing"}) + "\n", encoding="utf-8")
-                self.assertIsNone(m.recover_generated_image(root, log, root / "daily/storyboard-3.png"))
+                self.assertIsNone(m.collect_generated_image(root, log, root / "daily/storyboard-3.png"))
+
+    def test_handoff_replaces_a_session_substitute_but_never_a_repaired_sheet_on_resume(self):
+        """11-30 sample: a session rewrote the PNG as base64; a resumed run must keep a later repair."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run_dir = root / "runs"
+            run_dir.mkdir()
+            home = root / "codex-home"
+            (home / "generated_images/t1").mkdir(parents=True)
+            Image.new("RGB", (1086, 1448), "orange").save(home / "generated_images/t1/exec-1.png")
+            (run_dir / "developer-image-1.log").write_text(
+                json.dumps({"type": "thread.started", "thread_id": "t1"}) + "\n", encoding="utf-8")
+            sheet = root / "daily/storyboard-1.png"
+            sheet.parent.mkdir()
+            Image.new("RGB", (1086, 1448), "gray").save(sheet)  # the session's own substitute file
+            with patch.object(m, "codex_environment", return_value={"CODEX_HOME": str(home)}):
+                record = m.hand_off_generated_image(root, run_dir, "developer-image-1", sheet, fresh=True)
+                self.assertEqual(Path(record["copied_by_runner_from"]).parent.name, "t1")
+                with Image.open(sheet) as saved:
+                    self.assertEqual(saved.getpixel((5, 5)), (255, 165, 0))
+                Image.new("RGB", (1086, 1448), "green").save(sheet)  # a targeted repair replaced it
+                again = m.hand_off_generated_image(root, run_dir, "developer-image-1", sheet, fresh=False)
+                self.assertEqual(again, record)
+                with Image.open(sheet) as kept:
+                    self.assertEqual(kept.getpixel((5, 5)), (0, 128, 0))
+                sheet.unlink()  # a resumed run whose sheet is missing copies it again
+                m.hand_off_generated_image(root, run_dir, "developer-image-1", sheet, fresh=False)
+                self.assertTrue(sheet.is_file())
 
     def test_identical_second_sheet_is_rejected_as_duplicate_art(self):
         with tempfile.TemporaryDirectory() as tmp:

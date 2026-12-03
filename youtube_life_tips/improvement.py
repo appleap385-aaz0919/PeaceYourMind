@@ -6,7 +6,12 @@ from datetime import datetime, timedelta
 
 from reliability import atomic_json
 
-MAX_RELEASE_MINUTES = 60
+# 70 since 2026-12-02: a replacement candidate needs 20-25 minutes, and runs that lost their first
+# candidate after 35-40 minutes were cut off near minute 60 (PRODUCTION_FAILURES.md).
+MAX_RELEASE_MINUTES = 70
+# No replacement candidate that reached a final review did so in under 19 minutes; one started
+# later only spends calls and images before the time budget stops it.
+MIN_NEW_CANDIDATE_MINUTES = 20
 MAX_CODEX_CALLS = 28
 # Two or three portrait sheets per candidate plus bounded targeted edits.
 MAX_IMAGE_CALLS = 8
@@ -41,6 +46,15 @@ def release_deadline(run_dir, now, cutoff):
     if now >= deadline:
         raise ImprovementLimitReached("release time budget exhausted")
     return deadline
+
+
+def minutes_left(run_dir, now):
+    """Minutes until the stored release deadline; a release that has not started has the full budget."""
+    path = budget_path(run_dir)
+    if not path.exists():
+        return float(MAX_RELEASE_MINUTES)
+    deadline = datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["deadline_kst"])
+    return (deadline - now).total_seconds() / 60
 
 
 def reserve_call(run_dir, stage, now, cutoff):

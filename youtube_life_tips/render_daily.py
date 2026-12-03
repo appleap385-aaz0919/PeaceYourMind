@@ -352,25 +352,182 @@ def word_starts(tokens: list[str], words: list[dict] | None, duration: float) ->
     return starts
 
 
+# Where a subtitle page or line may end. Filling each page to the width split phrases such as
+# "그 막에 덜 / 달라붙고요" and "조금씩 나오는 / 상태로" (2026-12-01), so breaks now prefer
+# punctuation, then clause endings, and avoid separating a short modifier from the word it
+# modifies.
+SENTENCE_END = re.compile(r"[.?!…]['\"’”)]*$")
+PAUSE_END = re.compile(r"[,;:…]['\"’”)]*$")
+CLAUSE_ENDINGS = ("면서", "지만", "는데", "은데", "니까", "려면", "도록", "거나", "든지", "어도", "아도", "해도",
+                  "다가", "고", "면", "서", "며")
+MODIFIERS = {"덜", "더", "잘", "안", "못", "꼭", "좀", "꽤", "다", "또", "바로", "아주", "너무", "가장", "제일", "조금",
+             "살짝", "같이", "함께", "먼저", "계속", "미리", "다시", "그", "이", "저", "그런", "이런", "저런", "어떤",
+             "다른", "모든", "각", "새", "몇", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열",
+             "반", "여러", "약", "첫", "헌", "맨", "온갖", "총", "매"}
+PAGE_COST, SHORT_PAGE_COST, SHORT_PAGE_CHARS = 2.0, 3.0, 7
+# A page break is a cut in time; its two lines are read together, so where a page ends matters more.
+PAGE_BREAK_WEIGHT = 1.5
+# 2026-12-02: breaks still split "반 / 센티", "새어 / 나와", "바느질 / 자국", "접어 올린 / 천", "씻을 ‖ 땐" and
+# "열 수 / 있는". Korean phrases end in a particle or verb ending; a word without one leans on the next
+# word, and some words never start a line. Measured on 1,187 past scene narrations before adoption
+# (PRODUCTION_FAILURES.md). Known gap: nouns ending like -아 verb forms (철사, 도마) still count as verbs.
+SINO_NUMBER = re.compile(r"[일이삼사오육칠팔구십백천만]{2,}")
+PARTICLE_OR_ENDING = set("이가을를은는에서로와과도만의께랑나든요지터럼다씩쯤큼고면며게니데죠까자록듯채야라냐네래테")
+EO_VOWELS = {0, 1, 4, 6, 9, 10, 14}  # ㅏ ㅐ ㅓ ㅕ ㅘ ㅙ ㅝ: 잘라, 꺼내, 새어, 붙여, 놔, 돼, 줘
+NOT_EO = ("에서", "께서", "부터", "보다", "마다")
+PARTICLES = r"(?:에서|에는|에도|에만|으로|로|에|은|는|이|가|을|를|도|만|까지|부터|마다|의|예요|이에요|죠|처럼)?"
+# Dependent nouns ("씻을 땐", "쓰는 게", "3밀리미터 정도") and place nouns ("빨대 밖에서", "천 사이에").
+DEPENDENT = re.compile(r"(?:것|거|건|걸|게|수|때|땐|데|뿐|듯|채|적|만큼|대로|정도|동안|중)" + PARTICLES)
+PLACE = re.compile(r"(?:밖|안|위|아래|밑|옆|뒤|앞|속|사이|끝|쪽|가운데|주변|근처|대신|전|후)(?:쪽)?" + PARTICLES)
+# One predicate: 새어 나와요, 눌러 주면, 넣어 두세요, 붙어 있어요.
+AUXILIARY = re.compile(
+    r"(?:주|드리|두|보|버리|나오|나가|내|있으|놓으)(?:세요|면|면서|려면|니까|도록)"
+    r"|(?:주|드리|두|보|버리|나오|나가|내|있|놓)(?:고|는|지|기|게|지만)"
+    r"|(?:줘|드려|둬|봐|버려|나와|나가|내|있어|놓아|놔)(?:요|야|도|서)?"
+    r"|(?:준|줄|드린|둔|둘|본|볼|버린|버릴|나온|나올|낸|낼|있는|있을|놓은|놓을)")
+EXIST = re.compile(r"(?:있|없)\w*")
+NEGATION = re.compile(r"마(?:세요|요)|말(?:고|아요|아야|라|기)|않\w*|못(?:해|하|한)\w*")
+BECOME = re.compile(r"(?:해|돼)(?:요|서|도|야)?|(?:했|됐)(?:어요|어|고|는데|지만)"
+                    r"|(?:하|되)(?:면|고|는|지|게|도록|세요|면서|려면|니까|기)|된|될|합니다|됩니다")
+HALF = re.compile(r"반(?:에서|이면|정도|쯤|만|은|이|을|씩|이나)?")
+BARE_COST = 3.0
+
+
+def plain_word(token: str) -> str:
+    return re.sub(r"[,.?!…;:'\"’”)\]]+$", "", token)
+
+
+def is_eo_form(word: str) -> bool:
+    """An -어/-아 verb form such as 새어, 눌러, 꺼내; particles such as 에서 or 가 only look like one."""
+    if not word or not "가" <= word[-1] <= "힣" or word.endswith(NOT_EO) or word.endswith(CLAUSE_ENDINGS):
+        return False
+    if len(word) > 1 and word.endswith("가"):
+        return False
+    code = ord(word[-1]) - 0xAC00
+    return code % 28 == 0 and (code // 28) % 21 in EO_VOWELS
+
+
+def leans_on_next(word: str) -> bool:
+    """A noun, adverb or modifier form without a particle or verb ending."""
+    if not word or not "가" <= word[-1] <= "힣":
+        return False
+    # The topic particle 는 follows only a vowel, so 입는, 있는, 녹는 are modifier forms.
+    if word.endswith("는") and len(word) > 1 and "가" <= word[-2] <= "힣" and (ord(word[-2]) - 0xAC00) % 28:
+        return True
+    # Nouns such as 빨대, 냄새, 침대 end like the -애 verb forms 해, 꺼내, 보내.
+    if len(word) > 1 and (ord(word[-1]) - 0xAC00) // 28 % 21 in (1, 10) and not word.endswith(("해", "돼", "내")):
+        return word[-1] not in PARTICLE_OR_ENDING
+    return word[-1] not in PARTICLE_OR_ENDING and not is_eo_form(word)
+
+
+def binds(word: str, following: str) -> bool:
+    """True when a break between these two words splits one phrase."""
+    if DEPENDENT.fullmatch(following):
+        return True
+    # Nouns such as 도마 or 필터 end like -어 forms, so only a word with a particle or ending is free.
+    open_word = word[-1] not in PARTICLE_OR_ENDING or leans_on_next(word) or word.endswith(("는", "은", "던"))
+    if PLACE.fullmatch(following) and following != "안" and open_word:
+        return True
+    # "한 시간 / 반", "작은술로 / 반"; "물을 / 반 컵" stays free.
+    if HALF.fullmatch(following) and not word.endswith(tuple("을를이가은는에")):
+        return True
+    return ((is_eo_form(word) and AUXILIARY.fullmatch(following) is not None)
+            or (word.endswith("고") and following.startswith("있"))
+            or (word == "수" and EXIST.fullmatch(following) is not None)
+            or (word.endswith("지") and NEGATION.fullmatch(following) is not None)
+            or (word.endswith(("게", "야")) and BECOME.fullmatch(following) is not None))
+
+
+def break_cost(token: str, following: str | None = None) -> float:
+    """Cost of ending a subtitle page or line after this word, before `following` when known."""
+    if PAUSE_END.search(token) or SENTENCE_END.search(token):
+        return 0.0
+    word = plain_word(token)
+    if not word:
+        return 1.5
+    if token in MODIFIERS or re.fullmatch(r"[\d~.,%]+", token) or SINO_NUMBER.fullmatch(word):
+        return 6.0
+    if following is not None and plain_word(following) and binds(word, plain_word(following)):
+        return 6.0
+    # "속에서" ends in the place particle 에서, not the clause ending 서.
+    if len(token) > 1 and token.endswith(CLAUSE_ENDINGS) and not token.endswith("에서"):
+        return 0.5
+    return BARE_COST if leans_on_next(word) else 1.5
+
+
+def sentence_spans(tokens: list[str]) -> list[tuple[int, int]]:
+    """Token ranges of each sentence; a one-word sentence joins its neighbour as before."""
+    spans, start = [], 0
+    for index, token in enumerate(tokens):
+        if SENTENCE_END.search(token) and index + 1 - start >= 2:
+            spans.append((start, index + 1))
+            start = index + 1
+    if start < len(tokens):
+        if spans and len(tokens) - start < 2:
+            spans[-1] = (spans[-1][0], len(tokens))
+        else:
+            spans.append((start, len(tokens)))
+    return spans
+
+
+def split_sentence(tokens: list[str], start: int, end: int,
+                   draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> list[list[int]]:
+    """Fewest well-placed pages of at most two lines for one sentence (dynamic programming)."""
+    best: dict[int, tuple[float, list[int]]] = {start: (0.0, [])}
+    for stop in range(start + 1, end + 1):
+        for begin in range(max(start, stop - 24), stop):
+            if begin not in best:
+                continue
+            text = " ".join(tokens[begin:stop])
+            lines = best_lines(text, draw, font)
+            if lines is None:
+                continue
+            # A small under-fill term breaks ties toward evenly filled pages. The page's own line break
+            # counts too; a page whose only fitting break is "새어 / 나와" splits elsewhere (2026-12-02).
+            fill = min(1.0, draw.textlength(text, font=font) / (SUBTITLE_MAX_LINES * TEXT_WIDTH))
+            cost = best[begin][0] + PAGE_COST + 0.5 * (1 - fill) ** 2 + lines[0]
+            if len(text.replace(" ", "")) < SHORT_PAGE_CHARS:
+                cost += SHORT_PAGE_COST
+            if stop < end:
+                cost += PAGE_BREAK_WEIGHT * break_cost(tokens[stop - 1], tokens[stop])
+            if stop not in best or cost < best[stop][0]:
+                best[stop] = (cost, best[begin][1] + [stop])
+    cuts = best[end][1]
+    return [list(range(a, b)) for a, b in zip([start, *cuts[:-1]], cuts)]
+
+
+def best_lines(text: str, draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> tuple[float, list[str]] | None:
+    """Cost and text of the best one- or two-line layout, or None when the text needs more lines."""
+    if draw.textlength(text, font=font) <= TEXT_WIDTH:
+        return 0.0, [text]
+    tokens = text.split()
+    options = []
+    for cut in range(1, len(tokens)):
+        first, second = " ".join(tokens[:cut]), " ".join(tokens[cut:])
+        widths = draw.textlength(first, font=font), draw.textlength(second, font=font)
+        if max(widths) <= TEXT_WIDTH:
+            options.append((break_cost(tokens[cut - 1], tokens[cut]) + 2 * abs(widths[0] - widths[1]) / TEXT_WIDTH,
+                            [first, second]))
+    return min(options, key=lambda option: option[0]) if options else None
+
+
+def subtitle_lines(text: str, draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> list[str] | None:
+    """Two balanced lines broken at the best boundary, or None when the text needs more.
+
+    Text with explicit line breaks keeps them and goes to fitted_text instead.
+    """
+    if "\n" in text:
+        return None
+    layout = best_lines(text, draw, font)
+    return layout[1] if layout else None
+
+
 def subtitle_pages(narration: str, words: list[dict] | None, duration: float,
                    draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont) -> list[dict[str, Any]]:
     """Split the exact narration into pages of at most two lines, timed to the voice."""
     tokens = narration.split()
     starts = word_starts(tokens, words, duration)
-    groups: list[list[int]] = []
-    current: list[int] = []
-    for index, token in enumerate(tokens):
-        candidate = current + [index]
-        if current and len(wrap_text(draw, " ".join(tokens[i] for i in candidate), font, TEXT_WIDTH)) > SUBTITLE_MAX_LINES:
-            groups.append(current)
-            current = [index]
-        else:
-            current = candidate
-        if len(current) >= 2 and re.search(r"[.?!…]['\"’”)]*$", token):
-            groups.append(current)
-            current = []
-    if current:
-        groups.append(current)
+    groups = [group for start, end in sentence_spans(tokens) for group in split_sentence(tokens, start, end, draw, font)]
     pages = []
     for number, group in enumerate(groups):
         start = 0.0 if number == 0 else starts[group[0]]
@@ -420,7 +577,9 @@ def subtitle_strip(text: str, subtitle_font: ImageFont.FreeTypeFont) -> Image.Im
     strip = Image.new("RGB", (WIDTH, SUBTITLE_HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(strip)
     if text.strip():
-        lines, fitted = fitted_text(draw, text, subtitle_font, TEXT_WIDTH, SUBTITLE_MAX_LINES, 32, "subtitle")
+        lines, fitted = subtitle_lines(text, draw, subtitle_font), subtitle_font
+        if lines is None:
+            lines, fitted = fitted_text(draw, text, subtitle_font, TEXT_WIDTH, SUBTITLE_MAX_LINES, 32, "subtitle")
         y = SUBTITLE_HEIGHT // 2 - (len(lines) - 1) * SUBTITLE_LINE // 2
         for line in lines:
             draw.text((WIDTH // 2, y), line, font=fitted, fill="#f9f6ee", anchor="mm")
@@ -444,6 +603,18 @@ def overlay_for_scene(
     draw_header(image, hook, heading, index, scene_count, hook_font, small_font)
     image.paste(subtitle_strip(caption, caption_font), (0, SUBTITLE_TOP))
     return image
+
+
+def crossfade(outgoing: Image.Image, incoming: Image.Image, alpha: float) -> Image.Image:
+    """Dissolve only the photo box between scenes.
+
+    Blending whole frames put the outgoing and incoming subtitles and headings on top of each other
+    for the length of the fade (2026-12-02 pm final review), so text regions switch at once.
+    """
+    box = (0, PHOTO_TOP, WIDTH, PHOTO_TOP + PHOTO_HEIGHT)
+    frame = incoming.copy()
+    frame.paste(Image.blend(outgoing.crop(box), incoming.crop(box), alpha), box[:2])
+    return frame
 
 
 def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path], output: Path) -> None:
@@ -520,7 +691,7 @@ def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path]
             if page_index is not None:
                 frame.paste(strips[scene_index][page_index], (0, SUBTITLE_TOP))
             if scene_index > 0 and outgoing is not None and local < CROSSFADE_SECONDS:
-                frame = Image.blend(outgoing, frame, max(0.0, min(1.0, local / CROSSFADE_SECONDS)))
+                frame = crossfade(outgoing, frame, max(0.0, min(1.0, local / CROSSFADE_SECONDS)))
             ImageDraw.Draw(frame).rectangle((44, 1237, 44 + round(632 * t / total), 1241), fill="#b9cdb0")
             ffmpeg.stdin.write(frame.tobytes())
             previous_frame = frame
