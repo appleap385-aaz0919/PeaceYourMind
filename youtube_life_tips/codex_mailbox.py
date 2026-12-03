@@ -641,12 +641,6 @@ def validate_plan(plan: dict[str, Any], day: date) -> None:
         ) for point in decisions
     ):
         raise ValueError("daily plan needs one to three concrete, distinct decision points")
-    if plan.get("season") != season_for(day):
-        raise ValueError("daily plan must record the current Korean season")
-    if plan.get("topic_strategy") not in {"seasonal", "evergreen_fallback"}:
-        raise ValueError("topic_strategy must be seasonal or evergreen_fallback")
-    if plan.get("topic_strategy") == "evergreen_fallback" and not plan.get("fallback_reason"):
-        raise ValueError("evergreen fallback requires a reason no useful, well-supported seasonal tip was available")
     scenes, sources = plan.get("scenes"), plan.get("sources")
     if not isinstance(scenes, list) or len(scenes) < 2:
         raise ValueError("daily plan must contain at least two scenes matched to the explanation")
@@ -897,15 +891,14 @@ def update_pool_selection(root: Path, run_dir: Path, status: str, release: str, 
 # P1 and P2 (user decision 2026-12-03). Of 62 uploads, none of the 22 cooking and ingredient videos was hidden,
 # while 14 of the other 40 were hidden or deleted, mostly fixes for a rare breakage. From 11-05 to 11-16 no food
 # video was made in 17 releases: a food-streak preference and the surprise criterion pushed discovery toward odd
-# repairs. The morning release now always teaches food; the evening release rotates through the other fields.
-AM_FIELD = "식재료·요리·식품 보관"
+# repairs. The evening release rotates through the non-food fields. On 2026-12-04 the user lifted the morning
+# release's food-only field and the season-first rule: the morning release chooses from the full TOPIC SCOPE.
+FOOD_FIELD = "식재료·요리·식품 보관"
 PM_FIELDS = ("세탁·의류 관리", "청소", "주방·살림 도구", "디지털·스마트폰", "외출·여행·이동",
              "계절 대비(난방·결로·습도)", "재활용·만들기", "흔한 고장 수선")
 
 
 def slot_field(day: date, slot: str) -> str | None:
-    if slot == "am":
-        return AM_FIELD
     if slot == "pm":
         return PM_FIELDS[day.toordinal() % len(PM_FIELDS)]
     return None
@@ -914,9 +907,11 @@ def slot_field(day: date, slot: str) -> str | None:
 def slot_field_instruction(day: date, slot: str) -> str:
     field = slot_field(day, slot)
     if slot == "am":
-        return (f"SLOT FIELD: {AM_FIELD}. This morning release always teaches food: ingredient preparation, a cooking "
-                "technique, food storage or leftovers. Compare at least three candidates from different food tasks. "
-                f'Set field to exactly "{AM_FIELD}".\n')
+        evening = slot_field(day, "pm")
+        return ("SLOT FIELD: none for a morning release. Choose from the full TOPIC SCOPE, food included, and compare "
+                "at least three candidates from materially different fields. Today's evening release uses "
+                f"{evening}; prefer a different field when an equally strong candidate exists. "
+                "Set field to the closest TOPIC SCOPE field.\n")
     if slot == "pm":
         others = ", ".join(name for name in PM_FIELDS if name != field)
         return (f"SLOT FIELD: {field}. This evening release never teaches food. Compare at least three candidates in "
@@ -928,8 +923,6 @@ def slot_field_instruction(day: date, slot: str) -> str:
 def slot_field_problem(plan: dict, day: date, slot: str) -> str | None:
     """A scheduled draft outside its slot's field is a topic-selection failure, not a soft preference."""
     field = plan.get("field")
-    if slot == "am" and field != AM_FIELD:
-        return f"slot_field: the morning release must teach food ({AM_FIELD}), not {field!r}"
     if slot == "pm" and field not in PM_FIELDS:
         return f"slot_field: the evening release must use an evening field, not {field!r}"
     return None
@@ -1061,14 +1054,13 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
         '"evidence":["https://..."],"status":"selected|eligible|rejected","reason":"..."}]'
     )
     plan_schema = (
-        '{"date":"YYYY-MM-DD","season":"봄|여름|가을|겨울",'
-        '"topic_strategy":"seasonal|evergreen_fallback","fallback_reason":null,'
+        '{"date":"YYYY-MM-DD",'
         '"topic":"...",'
         '"category_choice_reason":"...",'
         '"viewer_value":{"common_approach":"...","better_decision":"...","why_it_matters":"...","new_insight":"...",'
         '"decision_points":[{"when":"...","do":"...","result":"..."}'
         ']},'
-        '"format":"reuse|repair|technique|digital|decision","field":"exact field name from SLOT FIELD",'
+        '"format":"reuse|repair|technique|digital|decision","field":"field name as SLOT FIELD directs",'
         '"hook":"...","title":"... #Shorts",'
         '"description":"...","spoken_script":"complete continuous narration",'
         '"scenes":[{"heading":"short action headline","narration":"...","caption":"one-line scene summary","visual_action":"..."}],'
@@ -1080,8 +1072,9 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
     return {
         "main_draft": common + (
             "ROLE: MAIN SESSION — research and write the first plan. Use live web search. "
-            f"Search for everyday-life tips relevant to Korean viewers in {season} across the full TOPIC SCOPE first. Prefer current, practical, "
-            "low-risk seasonal needs. Discover candidate problems broadly: creator videos, practitioner "
+            "Search for everyday-life tips relevant to Korean viewers across the full TOPIC SCOPE. Season is not a selection "
+            "criterion: do not prefer a tip for being seasonal, and avoid only a tip viewers cannot use at this time of year. "
+            "Prefer practical, low-risk needs. Discover candidate problems broadly: creator videos, practitioner "
             "blogs, consumer reporting, forums, Q&A, and user reviews can reveal recurring frustrations, "
             "workarounds, and useful questions; do not reject them just because they are not institutional. "
             "Separate discovery from verification. Verify factual claims against at least two independent "
@@ -1089,12 +1082,11 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "their context is clear and the claim is cross-checked; use a primary or technical source for "
             "machine-specific, chemical, health, or safety claims, and do not turn anecdotes into universal facts. "
             "Record what each source supports, distinguish firsthand experience from established fact, and do not "
-            "count copied or syndicated pages as independent sources. If no seasonal tip is both well-supported and genuinely useful, switch "
-            "to a season-neutral everyday-life tip from any eligible field and state why in fallback_reason; do not force seasonality. "
+            "count copied or syndicated pages as independent sources. "
             "A sourced seasonal fact alone does not make a useful Short. "
             "Check content-level repetition against the HISTORY INDEX appended below instead of opening every past file. "
-            "Before choosing, compare at least three candidate tips: within SLOT FIELD for a scheduled release (different "
-            "tasks inside it), or for a manual release from materially different fields in TOPIC SCOPE, including at least "
+            "Before choosing, compare at least three candidate tips: within SLOT FIELD for an evening release (different "
+            "tasks inside it), or for a morning or manual release from materially different fields in TOPIC SCOPE, including at least "
             "one outside clothing, cleaning and home care; "
             "record the actual action, concrete payoff and evidence-based rejection or selection for each. "
             "Choose the strongest supported result, without a publication quota by category. The HISTORY INDEX lists the "
@@ -1146,12 +1138,15 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "general curiosity. Explain the four scores and compare at least three candidates in category_choice_reason. "
             "Do not select a niche seasonal fact merely because it is easy to source. If none score 4 on all axes, "
             "report that no publishable topic was found instead of lowering the bar. "
-            "SLOT FIELD replaces the earlier food-streak preference: a scheduled morning release is always food and an "
-            "evening release never is. Record the compared candidates and concrete selection reason in category_choice_reason. "
+            "SLOT FIELD replaces the earlier food-streak preference: an evening release never teaches food, and a "
+            "morning release may choose any field, food included. Record the compared candidates and concrete selection reason in category_choice_reason. "
             "Classify every candidate and the plan with one format: reuse (a new job for an existing or discarded item), "
             "repair, technique (a method or shortcut for a task, including food preparation), digital, or decision "
             "(a verified fact that changes a choice). Apply the FORMAT BALANCE preference appended by the runner as a "
             "soft preference within SLOT FIELD. "
+            "The independent editorial review judges topic selection only against the rules written in these "
+            "instructions, so record the evidence for each of them (SLOT FIELD, COMMON SITUATION, MATERIALS and the "
+            "candidate comparison) in category_choice_reason and candidate_pool where the reviewer can check it. "
             "Avoid repeating the same main practical takeaway and action, or substantially the same solution sequence and hook. "
             "Before writing, identify the ordinary approach, the specific better decision a viewer can make, "
             "and why that difference matters in viewer_value. "
@@ -1239,8 +1234,8 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "when the practical tip and angle are materially different; explain the closest match if false. "
             "Check category_choice_reason against recent uploaded releases. Set category_balance_pass=true only if "
             "the draft compared at least three candidates with concrete actions, payoffs and rejection/selection reasons: "
-            "within SLOT FIELD for a scheduled release, whose field must be the slot field (or, for an evening release, "
-            "another evening field with a stated reason), or across materially different fields for a manual release. "
+            "within SLOT FIELD for an evening release, whose field must be the slot field or another evening field "
+            "with a stated reason, or across materially different fields for a morning or manual release. "
             "Fail usefulness when the situation is not common under COMMON SITUATION. Apply the FORMAT BALANCE "
             "preference appended by the runner in the same way: after a format streak, the draft must have preferred an "
             "equally strong candidate of another format or explain why the streak format was clearly stronger. "
@@ -1278,10 +1273,10 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "or an interesting fact that does not change the viewer's action. Explain each rating specifically "
             "in problem_relevance_reason, practical_payoff_reason, surprise_reason, and watch_worthiness_reason; "
             "vague praise does not count. "
-            "Check the Korean seasonal fit first, or whether "
-            "the evergreen fallback is justified. Set selection_rule_pass=true only if the topic matches "
-            "the current Korean season or the neutral fallback is justified by lack of a useful, "
-            "well-supported seasonal candidate. "
+            "Set selection_rule_pass=true only if the draft follows the selection rules written in the main-draft "
+            "instructions (SLOT FIELD, COMMON SITUATION, MATERIALS and the candidate comparison). Judge selection only "
+            "against those written rules; never fail it for a record or preference they do not ask for. Season is not "
+            "a selection rule: do not fail a season-neutral topic, only one viewers cannot use at this time of year. "
             "Check safety, content-level originality, scene structure, title, "
             "and likely 65-90-second narration by reading the script and estimating its spoken pace. "
             "Do not require a live TTS connection during this editorial review; the renderer later measures "
@@ -1310,7 +1305,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "ROLE: MAIN SESSION — address the reviewer's findings, revise the plan where needed, and produce "
             "the approved final script. If the review has any unresolved factual or safety issue, return "
             "{\"approved\":false,\"reason\":\"...\"}. Do not invent new sources. Preserve verified facts, "
-            "the season-first selection rule, scenes sized to the explanation, original Korean wording, and the content-level "
+            "the selection rules, scenes sized to the explanation, original Korean wording, and the content-level "
             "difference from prior tips. Preserve all viewer_value decision_points; do not turn the useful decisions into "
             "generic advice. Preserve the complete verified category_choice_reason, including actual creator comparisons "
             "and both viewer signals, unless a review finding specifically requires correcting that evidence. "
@@ -1321,7 +1316,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "allow the local TTS duration check to measure actual narration and enforce the 65-90-second range. "
             "Output ONLY JSON. "
             "For an approved plan, use exactly the daily plan schema in the main-draft instructions, with "
-            "date, season, topic_strategy, fallback_reason, topic, category_choice_reason, viewer_value with new_insight and decision_points, "
+            "date, topic, category_choice_reason, viewer_value with new_insight and decision_points, "
             "format, field, hook, title, description, spoken_script, scenes, materials, sources. Keep every other field of the input plan unchanged. "
             f"Read the draft and review files from disk: {run_dir / 'draft.json'} and {run_dir / 'review.json'}.\n"
         ),
@@ -1394,7 +1389,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "still fails captions_readable. Check that each picture demonstrates that scene's visual_action, "
             "including wet/dry state and before/after order. Do not simply repeat the earlier approval. "
             "Confirm the script matches the "
-            "approved plan, source evidence is present, seasonal choice or fallback is justified, and metadata "
+            "approved plan, source evidence is present, and metadata "
             "says 720x1280, audio present, and duration between 65 and 90 seconds. "
             "Set viewer_pull_valid=true only if the final video itself clearly communicates the approved concrete payoff "
             "and the new action or technique without relying on its description. Topic selection and the four quality "
@@ -1406,7 +1401,7 @@ def build_prompts(day: date, run_dir: Path, day_dir: Path, slot: str = "am") -> 
             "introduced a new unsupported claim, or the cited evidence contradicts the final script. "
             "Do not upload. Output ONLY JSON with "
             "approved (boolean), checks (object of booleans containing plan_matches_content, sources_verified, "
-            "season_decision_valid, history_distinct, viewer_value_valid, viewer_pull_valid, novelty_valid, density_valid, narration_flow_valid, spoken_korean_valid, "
+            "history_distinct, viewer_value_valid, viewer_pull_valid, novelty_valid, density_valid, narration_flow_valid, spoken_korean_valid, "
             "scenes_match_plan, captions_readable, no_visual_defects, "
             "dimensions_valid, audio_present, and duration_valid), failed_scenes (array of 1-based scene numbers whose "
             "picture fails; empty when none), issues (array), and summary (string).\n\n"
@@ -1698,7 +1693,7 @@ def produce_reviewed_video(plan, day, slot, root, run_dir, day_dir, prompts, dea
     )
 
     required_audit_checks = {
-        "plan_matches_content", "sources_verified", "season_decision_valid", "history_distinct",
+        "plan_matches_content", "sources_verified", "history_distinct",
         "viewer_value_valid", "viewer_pull_valid", "novelty_valid", "density_valid", "narration_flow_valid", "spoken_korean_valid",
         "scenes_match_plan", "captions_readable", "no_visual_defects",
         "dimensions_valid", "audio_present", "duration_valid",
@@ -1990,7 +1985,6 @@ def process_request(request_file: Path, root: Path = ROOT) -> dict[str, Any]:
             "title": uploaded.get("title"),
             "scheduled_publish_at_kst": uploaded.get("scheduled_publish_at_kst"),
             "topic": approved.get("topic"),
-            "season_strategy": approved.get("topic_strategy"),
             "tiktok_mp4": str(tiktok_copy),
         }, root=root, slot=slot)
     except ImprovementLimitReached as exc:

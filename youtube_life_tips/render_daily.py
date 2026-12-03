@@ -717,8 +717,6 @@ def render_video(day_dir: Path, content: dict[str, Any], voice_paths: list[Path]
         "date": content["date"], "slot": content.get("slot", "am"),
         "release_key": release_key(content["date"], content.get("slot", "am")),
         "topic": content["topic"], "title": title,
-        "season": content.get("season"), "topic_strategy": content.get("topic_strategy"),
-        "fallback_reason": content.get("fallback_reason"),
         "description": description, "duration_seconds": round(actual_duration, 2),
         "width": actual_width, "height": actual_height, "voice": VOICE,
         "voice_rate": content.get("voice_rate", "+8%"),

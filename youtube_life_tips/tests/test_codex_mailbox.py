@@ -109,18 +109,20 @@ class KoreanSeasonTests(unittest.TestCase):
             **extra,
         }
 
-    def test_seasonal_plan_is_accepted_for_current_season(self) -> None:
-        day = date(2026, 10, 22)
-        codex_mailbox.validate_plan(self.make_plan(day, "seasonal"), day)
+    def test_plan_without_season_fields_is_accepted(self) -> None:
+        """12-04: the user lifted the season-first rule after it rejected a 4/4/4/4 salmon candidate."""
+        day = date(2026, 12, 4)
+        plan = self.make_plan(day, "seasonal")
+        for key in ("season", "topic_strategy"):
+            plan.pop(key)
+        codex_mailbox.validate_plan(plan, day)
 
-    def test_evergreen_fallback_requires_reason(self) -> None:
+    def test_older_plans_with_season_fields_still_validate(self) -> None:
         day = date(2026, 10, 22)
-        with self.assertRaisesRegex(ValueError, "fallback requires a reason"):
-            codex_mailbox.validate_plan(self.make_plan(day, "evergreen_fallback"), day)
-        codex_mailbox.validate_plan(
-            self.make_plan(day, "evergreen_fallback", fallback_reason="유용한 계절 팁을 두 출처에서 확인하지 못함"),
-            day,
-        )
+        codex_mailbox.validate_plan(self.make_plan(day, "evergreen_fallback"), day)
+        plan = self.make_plan(day, "seasonal")
+        plan["season"] = "여름"
+        codex_mailbox.validate_plan(plan, day)
 
     def test_plan_requires_a_specific_viewer_decision(self) -> None:
         day = date(2026, 10, 22)
@@ -211,12 +213,6 @@ class KoreanSeasonTests(unittest.TestCase):
         with self.assertRaises(codex_mailbox.WorkflowSkipped):
             codex_mailbox.validate_review(review)
 
-    def test_plan_must_record_the_current_korean_season(self) -> None:
-        day = date(2026, 10, 22)
-        plan = self.make_plan(day, "seasonal")
-        plan["season"] = "여름"
-        with self.assertRaisesRegex(ValueError, "current Korean season"):
-            codex_mailbox.validate_plan(plan, day)
 
 
 class PromptConstructionTests(unittest.TestCase):
@@ -265,7 +261,11 @@ class PromptConstructionTests(unittest.TestCase):
         self.assertIn("spoken_korean_valid", prompts["main_audit"])
         self.assertIn("category_balance_pass", prompts["review"])
         self.assertIn("compare at least three candidate tips: within SLOT FIELD", prompts["main_draft"])
-        self.assertIn("SLOT FIELD: " + codex_mailbox.AM_FIELD, prompts["main_draft"])
+        self.assertIn("SLOT FIELD: none for a morning release", prompts["main_draft"])
+        self.assertIn("Season is not a selection", prompts["main_draft"])
+        self.assertNotIn("fallback_reason", prompts["main_draft"])
+        self.assertNotIn("seasonal fit", prompts["review"])
+        self.assertNotIn("season_decision_valid", prompts["main_audit"])
         self.assertNotIn("in a row are food", prompts["main_draft"])
         self.assertIn("creator videos, practitioner", prompts["main_draft"])
         self.assertIn("Separate discovery from verification", prompts["main_draft"])

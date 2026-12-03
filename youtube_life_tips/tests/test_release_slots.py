@@ -187,7 +187,7 @@ class ReleaseSlotTests(unittest.TestCase):
                 elif name in {"main-audit", "main-audit-repair-1"}:
                     self.assertIn("imagegen-receipt.json", prompt)
                     result = {"approved": True, "checks": dict.fromkeys(("plan_matches_content", "sources_verified",
-                        "season_decision_valid", "history_distinct", "viewer_value_valid", "viewer_pull_valid", "novelty_valid", "density_valid", "narration_flow_valid", "spoken_korean_valid",
+                        "history_distinct", "viewer_value_valid", "viewer_pull_valid", "novelty_valid", "density_valid", "narration_flow_valid", "spoken_korean_valid",
                         "scenes_match_plan", "captions_readable", "no_visual_defects", "dimensions_valid",
                         "audio_present", "duration_valid"), True)}
                     if name == "main-audit" and run_dir.name.endswith("-pm"):

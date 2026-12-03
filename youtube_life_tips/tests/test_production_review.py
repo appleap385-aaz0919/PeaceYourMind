@@ -497,28 +497,28 @@ class PlanFieldGateTests(unittest.TestCase):
                 plan = {"date": "2026-12-03", "topic": "t", "hook": "h", "title": "t", "category_choice_reason": "c",
                         "viewer_value": {"common_approach": "a", "better_decision": "b", "why_it_matters": "c",
                                          "new_insight": "d", "decision_points": [{"when": "w", "do": "d", "result": "r"}]},
-                        "season": "겨울", "topic_strategy": "seasonal",
                         "scenes": [{"narration": "a", "caption": "a"}, {"narration": "b", "caption": "b"}],
                         "sources": [{"title": "a", "url": "https://a"}, {"title": "b", "url": "https://b"}]}
                 m.validate_plan(plan, date(2026, 12, 3))
 
 
 class SlotFieldTests(unittest.TestCase):
-    """12-03: none of 22 cooking videos was hidden; 14 of 40 others were. 11-05~11-16 made no food video at all."""
+    """12-03: none of 22 cooking videos was hidden; 14 of 40 others were. 11-05~11-16 made no food video at all.
+    12-04: the user lifted the morning food-only field; the evening release still rotates without food."""
 
-    def test_morning_is_food_and_evening_rotates_through_every_other_field(self):
+    def test_morning_is_open_and_evening_rotates_through_every_other_field(self):
         start = date(2026, 12, 4)
-        self.assertEqual(m.slot_field(start, "am"), m.AM_FIELD)
+        self.assertIsNone(m.slot_field(start, "am"))
         evening = [m.slot_field(start + timedelta(days=offset), "pm") for offset in range(len(m.PM_FIELDS))]
         self.assertEqual(sorted(evening), sorted(m.PM_FIELDS))
         self.assertIsNone(m.slot_field(start, "manual"))
-        self.assertNotIn(m.AM_FIELD, m.PM_FIELDS)
+        self.assertNotIn(m.FOOD_FIELD, m.PM_FIELDS)
 
     def test_a_draft_outside_its_slot_field_is_rejected(self):
         day = date(2026, 12, 4)
-        self.assertIsNone(m.slot_field_problem({"field": m.AM_FIELD}, day, "am"))
-        self.assertIn("morning release must teach food", m.slot_field_problem({"field": "청소"}, day, "am"))
-        self.assertIn("evening field", m.slot_field_problem({"field": m.AM_FIELD}, day, "pm"))
+        self.assertIsNone(m.slot_field_problem({"field": m.FOOD_FIELD}, day, "am"))
+        self.assertIsNone(m.slot_field_problem({"field": "청소"}, day, "am"))
+        self.assertIn("evening field", m.slot_field_problem({"field": m.FOOD_FIELD}, day, "pm"))
         self.assertIsNone(m.slot_field_problem({"field": m.PM_FIELDS[0]}, day, "pm"))
         self.assertIsNone(m.slot_field_problem({}, day, "manual"))
 
@@ -528,7 +528,9 @@ class SlotFieldTests(unittest.TestCase):
             root = Path(tmp)
             am = m.build_prompts(day, root / "run", root / "day", "am")
             pm = m.build_prompts(day, root / "run", root / "day", "pm")
-        self.assertIn(f"SLOT FIELD: {m.AM_FIELD}", am["main_draft"])
+        self.assertIn("SLOT FIELD: none for a morning release", am["main_draft"])
+        self.assertIn(m.slot_field(day, "pm"), am["main_draft"])
+        self.assertIn("never fail it for a record or preference they do not ask for", am["review"])
         self.assertIn(f"SLOT FIELD: {m.slot_field(day, 'pm')}", pm["main_draft"])
         self.assertIn("never teaches food", pm["review"])
         for prompts in (am, pm):

@@ -254,7 +254,7 @@ class MailboxRecoveryTests(unittest.TestCase):
             stages, renders, uploads = [], [], []
             plan = {"date": str(DAY), "season": "가을", "topic_strategy": "seasonal", "topic": "tip",
                     "category_choice_reason": "식품과 의류를 비교함",
-                    "format": "technique", "materials": [{"item": "물", "at_home": True}], "field": m.AM_FIELD,
+                    "format": "technique", "materials": [{"item": "물", "at_home": True}], "field": m.FOOD_FIELD,
                     "viewer_value": {
                         "common_approach": "문지르기", "better_decision": "불린 뒤 닦기", "why_it_matters": "쉽게 닦기", "new_insight": "얼룩의 종류에 따라 불리는 방법을 바꾼다",
                         "decision_points": [{"when": "first", "do": "check", "result": "known"},
@@ -281,7 +281,7 @@ class MailboxRecoveryTests(unittest.TestCase):
                                   "orientation_and_contact": "hold", "after_state": "after", "continuity": "next",
                                   "critical_checks": ["actual result"], "incidental_details": []} for i in range(1, 5)]}
                 if name == "main-audit":
-                    keys = ["plan_matches_content", "sources_verified", "season_decision_valid", "history_distinct", "viewer_value_valid", "viewer_pull_valid", "novelty_valid", "density_valid", "narration_flow_valid", "spoken_korean_valid", "scenes_match_plan", "captions_readable", "no_visual_defects", "dimensions_valid", "audio_present", "duration_valid"]
+                    keys = ["plan_matches_content", "sources_verified", "history_distinct", "viewer_value_valid", "viewer_pull_valid", "novelty_valid", "density_valid", "narration_flow_valid", "spoken_korean_valid", "scenes_match_plan", "captions_readable", "no_visual_defects", "dimensions_valid", "audio_present", "duration_valid"]
                     result = {"approved": True, "checks": dict.fromkeys(keys, True)}
                 if name == "review" or name.startswith("final-review"):
                     result.update(viewer_recap="ordered actions and outcomes", transition_checks=[
