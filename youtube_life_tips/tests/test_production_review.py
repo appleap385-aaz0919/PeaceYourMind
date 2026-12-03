@@ -186,6 +186,21 @@ class TopicMemoryTests(unittest.TestCase):
             # A scheduled release still sees those attempts.
             self.assertIn("바지 기장 둘째 시도", memory.format_history_index(root, root / "work/daily/2026-12-03"))
 
+    def test_remaking_a_hidden_manual_upload_does_not_meet_that_upload_as_a_duplicate(self):
+        """12-03 hem-tape-16: the remake the user asked for was rejected as a duplicate of the version they hid."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            preview = root / "work/previews/2026-12-02-hem-tape"
+            preview.mkdir(parents=True)
+            atomic_json(preview / "plan.json", {"title": "바지 기장", "scenes": [{"narration": "a"}, {"narration": "b"}]})
+            daily = root / "work/daily/2026-12-03-manual"
+            atomic_json(daily / "upload.json", {"video_id": "hidden"})
+            atomic_json(daily / "content.json", {"title": "숨긴 바지 기장 영상", "topic": "숨긴 바지 기장 영상"})
+            atomic_json(daily / "production/manual-input.json", {"plan_sha256": "x", "source": str(preview / "plan.json")})
+            remake = memory.format_history_index(root, (root / "work/samples/2026-12-03-hem-tape-17", preview))
+            self.assertNotIn("숨긴 바지 기장 영상", remake)
+            self.assertIn("숨긴 바지 기장 영상", memory.format_history_index(root, root / "work/daily/2026-12-04"))
+
     def test_watcher_restarts_when_any_project_module_changes(self):
         """Hashing only codex_mailbox.py left a topic_memory.py fix unloaded by the running watcher."""
         with tempfile.TemporaryDirectory() as tmp:

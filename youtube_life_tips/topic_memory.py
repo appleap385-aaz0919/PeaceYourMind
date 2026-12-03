@@ -102,7 +102,9 @@ def build_history_index(root: Path, exclude_dir: Path | tuple[Path | None, ...] 
     excluded = _excluded(exclude_dir)
     for receipt in sorted(work.glob("daily/*/upload.json")):
         folder = receipt.parent
-        if folder.resolve() in excluded:
+        # A remake of a manual script the user hid after upload met its own earlier upload as a duplicate
+        # (12-03 hem-tape-16). The manual upload folder keeps the script's manual-input.json for this check.
+        if folder.resolve() in excluded or _attempt_of_excluded_script(folder, excluded):
             continue
         content = _read_json(folder / "content.json")
         if isinstance(content, dict):
