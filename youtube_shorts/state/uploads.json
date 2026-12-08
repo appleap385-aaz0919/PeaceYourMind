@@ -1010,9 +1010,11 @@
     "date_kst": "2026-12-09",
     "slot": "pm",
     "release_key": "2026-12-09-pm",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "6f50e73dbf8b401180fc1b7cb960bccb",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "oscWDChiuDQ",
+    "privacy": "private",
     "publish_at": "2026-12-09T19:00:00+09:00"
   }
 }
