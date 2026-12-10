@@ -1,15 +1,16 @@
 {
-  "version": "2026-12-09T06:00:18Z",
-  "untagged_ratio": 0.613,
-  "unknown_ratio": 0.008,
-  "unknown_kept": 15,
+  "version": "2026-12-10T00:18:01Z",
+  "untagged_ratio": 0.611,
+  "unknown_ratio": 0.007,
+  "unknown_kept": 14,
   "tabs_over_cap": [],
   "tab_max_exposed": 20,
-  "kept": 1932,
+  "kept": 1934,
   "themes_empty": [
     "self_control"
   ],
   "themes_low_yield": [
+    "bible_story",
     "courage",
     "forgiveness",
     "guidance",
@@ -28,11 +29,11 @@
   "screens_below_target": [],
   "screens_below_min": [],
   "total_exposed": 960,
-  "from_fallback": 105,
+  "from_fallback": 104,
   "channels_zero_yield": [],
   "allowlist_size": 22,
   "theme_pool": {
-    "peace": 41,
+    "peace": 43,
     "trust": 34,
     "courage": 9,
     "self_control": 0,
@@ -44,16 +45,16 @@
     "comfort": 18,
     "love": 45,
     "presence": 16,
-    "renewal": 21,
+    "renewal": 22,
     "rest": 17,
     "strength": 7,
     "gratitude": 70,
-    "joy_praise": 48,
+    "joy_praise": 51,
     "new_thing": 6,
-    "quiet_worship": 258,
-    "creation": 16,
+    "quiet_worship": 257,
+    "creation": 17,
     "daily_word": 169,
-    "bible_story": 15,
+    "bible_story": 14,
     "hope": 47
   },
   "theme_picked": {
@@ -76,9 +77,9 @@
     "joy_praise": 20,
     "new_thing": 6,
     "quiet_worship": 20,
-    "creation": 16,
+    "creation": 17,
     "daily_word": 16,
-    "bible_story": 15,
+    "bible_story": 14,
     "hope": 20
   }
 }
