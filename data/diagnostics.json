@@ -1,15 +1,16 @@
 {
-  "version": "2026-12-11T02:49:39Z",
+  "version": "2026-12-11T11:02:45Z",
   "untagged_ratio": 0.612,
   "unknown_ratio": 0.007,
   "unknown_kept": 14,
   "tabs_over_cap": [],
   "tab_max_exposed": 20,
-  "kept": 1935,
+  "kept": 1933,
   "themes_empty": [
     "self_control"
   ],
   "themes_low_yield": [
+    "bible_story",
     "courage",
     "forgiveness",
     "guidance",
@@ -39,7 +40,7 @@
     "justice": 6,
     "forgiveness": 5,
     "guidance": 7,
-    "patience": 5,
+    "patience": 6,
     "lament": 14,
     "comfort": 18,
     "love": 45,
@@ -47,13 +48,13 @@
     "renewal": 21,
     "rest": 17,
     "strength": 7,
-    "gratitude": 67,
-    "joy_praise": 50,
+    "gratitude": 66,
+    "joy_praise": 51,
     "new_thing": 6,
     "quiet_worship": 258,
     "creation": 17,
-    "daily_word": 170,
-    "bible_story": 15,
+    "daily_word": 169,
+    "bible_story": 14,
     "hope": 48
   },
   "theme_picked": {
@@ -64,7 +65,7 @@
     "justice": 6,
     "forgiveness": 5,
     "guidance": 7,
-    "patience": 5,
+    "patience": 6,
     "lament": 14,
     "comfort": 17,
     "love": 20,
@@ -78,7 +79,7 @@
     "quiet_worship": 20,
     "creation": 17,
     "daily_word": 16,
-    "bible_story": 15,
+    "bible_story": 14,
     "hope": 20
   }
 }
