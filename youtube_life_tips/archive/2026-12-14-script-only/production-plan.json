@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-14",
+  "slot": "none",
+  "production_mode": "script_only_pending_user_production_request",
+  "status": "script_reviewed_pending_user_production_request",
+  "topic": "전자레인지 안에 말라붙은 음식물을 물의 수증기로 먼저 불려 부드러운 천으로 닦기",
+  "title": "전자레인지 찌꺼기, 문지르기 전에 물로 불려요",
+  "hook": "전자레인지, 물 한 그릇으로 불려 닦기",
+  "field": "청소",
+  "format": "technique",
+  "topic_strategy": "evergreen_fallback",
+  "season": "겨울",
+  "fallback_reason": "현행편집기준은계절제약이없고지금도반복되는일상청소문제다.",
+  "category_choice_reason": "사진 일괄축소는 사용자 보편성 반려로 제외. 후속 칼/머그컵은 독립검수에서 임시상황 한정·숙련·마모를 감수한 실익 부족으로 불승인되어 제외하고 해당대본을고쳐승인받지않았다. 최초세분야다섯공개글기록을그대로유지한채청소후보의독립시도/제조사검증을추가했다. 플라스틱통흔들기는오래된착색실패를확인해제외. 전자레인지에음식물이튀어마르는매주반복할수있는상황을물그릇/천으로불려닦는기법을선정했다. 특수제품·고장·기능설치가필요하지않다.",
+  "common_situation": "남은밥/국/반찬을전자레인지로데우는가정에서튀거나넘친음식물이말라붙는다.전자레인지보유자체외에특정소프트웨어·전용도구·희귀파손을전제하지않으며매달/한계절안의일상사용중생길수있다.전체가정보유율이나특정횟수통계는주장하지않는다.제조사도회전접시주1회세척을안내하는일상관리다.",
+  "viewer_value": {
+    "common_approach": "말라붙은음식물을바로수세미로세게문지르며닦는다.",
+    "better_decision": "먼저물로수증기를낸뒤문닫은채기다려굳은찌꺼기를불리고부드러운천으로닦는다.",
+    "why_it_matters": "마른찌꺼기를억지로긁는청소수고를줄인다.기존그릇과물/천을써서전용스팀기능이나특수세정제를구입할필요가없다.",
+    "new_insight": "가열만한뒤바로문을여는대신닫아두어남은수증기가음식물을불리게한다.본체에물을붓거나분해하지않고내부를불릴수있다.",
+    "limitations": "일상음식물찌꺼기를느슨하게하는방법이며탄코팅·영구착색·모든기름때제거/살균효과/자동청소를보장하지않는다.전자레인지용그릇만사용하고물이마를때까지가열하지않으며뜨거운그릇취급과회전접시식힘이필요하다.",
+    "decision_points": [
+      {
+        "when": "전자레인지벽/천장에음식물이말라붙었을때",
+        "do": "전자레인지용그릇의물을가열해수증기를내고문닫은채대기한뒤천으로닦는다.",
+        "result": "마른찌꺼기가불어부드러운천으로닦기쉬워진다."
+      }
+    ]
+  },
+  "spoken_script": "전자레인지 안에 말라붙은 음식물, 힘줘 문지르기 전에 수증기로 먼저 불려보세요. 전용 스팀 청소 기능이 없어도 물 한 그릇으로 할 수 있어요. 일 리터 정도 되는 전자레인지용 그릇에 물을 약 오백 밀리리터 담아요. 뚜껑은 덮지 않고 안에 넣으세요. 강출력으로 최대 오 분 가열하되 먼저 끓어 수증기가 차면 멈추세요. 걸리는 시간은 기기 출력에 따라 달라요. 가열이 끝나도 바로 문을 열지 말고 이 분 정도 기다리세요. 안에 갇힌 수증기가 굳은 음식물을 불려서 닦기 쉬워져요. 내열장갑으로 뜨거운 그릇을 조심히 꺼내고 전원 플러그를 뽑아요. 부드러운 천으로 천장부터 닦고 옆면으로 내려오세요. 문 안쪽에 튄 음식물도 함께 닦아요. 잘 안 떨어지는 곳은 물에 적셔 짠 천으로 조금 더 불린 뒤 닦으세요. 철수세미로 긁지 말고 마지막에는 깨끗한 천으로 남은 물기를 닦아내요. 회전접시가 있는 제품은 접시를 충분히 식힌 뒤 꺼내 주방세제로 따로 씻어요. 접시 아래 바닥도 닦아 물기를 없애고 씻은 접시를 말려 다시 끼우면 끝이에요.",
+  "scenes": [
+    {
+      "heading": "마른 찌꺼기를 먼저 불려요",
+      "caption": "마른 찌꺼기를 먼저 불려요",
+      "narration": "전자레인지 안에 말라붙은 음식물, 힘줘 문지르기 전에 수증기로 먼저 불려보세요. 전용 스팀 청소 기능이 없어도 물 한 그릇으로 할 수 있어요.",
+      "visual_action": "AI실사풍 작업사진.평범한전자레인지문을열고내벽/천장에말라붙은음식물자국이보인다.누런플라스틱변색이나탄코팅을청소효과로복구하지않는다."
+    },
+    {
+      "heading": "물로 수증기 내기",
+      "caption": "물로 수증기 내기",
+      "narration": "일 리터 정도 되는 전자레인지용 그릇에 물을 약 오백 밀리리터 담아요. 뚜껑은 덮지 않고 안에 넣으세요. 강출력으로 최대 오 분 가열하되 먼저 끓어 수증기가 차면 멈추세요. 걸리는 시간은 기기 출력에 따라 달라요.",
+      "visual_action": "동일전자레인지.덮개없이전자레인지용약1L그릇에물약500ml를담아회전접시중앙에놓는다.금속장식없는그릇.그다음닫힌문안쪽에맺히는수증기를보여준다.팔이나천이작동중안으로들어가지않는다. 가열은강출력최대5분상한과먼저끓으면종료하는조건을함께표시한다. 고출력표시는전자레인지기능이고그릴/오븐이아니다."
+    },
+    {
+      "heading": "문을 닫고 기다리기",
+      "caption": "문을 닫고 기다리기",
+      "narration": "가열이 끝나도 바로 문을 열지 말고 이 분 정도 기다리세요. 안에 갇힌 수증기가 굳은 음식물을 불려서 닦기 쉬워져요.",
+      "visual_action": "가열종료상태/문은닫힌채로물방울이맺힌창이보인다.2분대기를제목/자막으로설명하며새청소제나레몬이추가되지않는다."
+    },
+    {
+      "heading": "위에서 아래로 닦기",
+      "caption": "위에서 아래로 닦기",
+      "narration": "내열장갑으로 뜨거운 그릇을 조심히 꺼내고 전원 플러그를 뽑아요. 부드러운 천으로 천장부터 닦고 옆면으로 내려오세요. 문 안쪽에 튄 음식물도 함께 닦아요.",
+      "visual_action": "작동이멈춘뒤내열장갑을낀양손으로뜨거운그릇을안정적으로꺼낸다.플러그를뽑은뒤부드러운천으로천장/옆면/바닥/문을차례로닦는여러작업장면.추후제작시한사진에동작을합성하지않고장면이더필요하면분리한다.열린구멍이나내부부품을분해하지않는다."
+    },
+    {
+      "heading": "남은 찌꺼기와 물기",
+      "caption": "남은 찌꺼기와 물기",
+      "narration": "잘 안 떨어지는 곳은 물에 적셔 짠 천으로 조금 더 불린 뒤 닦으세요. 철수세미로 긁지 말고 마지막에는 깨끗한 천으로 남은 물기를 닦아내요.",
+      "visual_action": "같은내벽에붙은마른음식물의일부에물에적셔짠부드러운천을대었다가닦아낸다.철수세미/칼/금속긁개없음.마무리물기닦기.실제시험전후증거로쓰지않는다."
+    },
+    {
+      "heading": "접시 아래까지 마무리",
+      "caption": "접시 아래까지 마무리",
+      "narration": "회전접시가 있는 제품은 접시를 충분히 식힌 뒤 꺼내 주방세제로 따로 씻어요. 접시 아래 바닥도 닦아 물기를 없애고 씻은 접시를 말려 다시 끼우면 끝이에요.",
+      "visual_action": "충분히식은유리회전접시를싱크에서주방세제로씻고,본체내부의접시아래를닦는다.접시를말린뒤같은제품에다시넣는완료상태.뜨거운유리를찬물에넣는이미지를금지한다."
+    }
+  ],
+  "materials": [
+    {
+      "item": "일상 사용 중인 전자레인지",
+      "at_home": true
+    },
+    {
+      "item": "약1L 전자레인지용 그릇, 물 약500ml",
+      "at_home": true
+    },
+    {
+      "item": "내열장갑, 부드러운 깨끗한 천",
+      "at_home": true
+    },
+    {
+      "item": "주방세제, 싱크대",
+      "at_home": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Samsung: How to clean a Samsung microwave",
+      "url": "https://www.samsung.com/us/support/answer/ANS10004814/",
+      "verified": true,
+      "supports": "공개 본문39~57행: 전용기능 없는 수동 스팀,4컵그릇에물2컵,강출력5분또는끓을때까지,1~2분대기,부드러운천으로닦기,회전접시세척과건조. 단위 환산은4US컵약946ml→약1L/2US컵약473ml→약500ml. 고정 가열시간은 모든기기의수치로말하지않고끓음/수증기상태에서멈추게했다."
+    },
+    {
+      "title": "LG: Microwave Cleaning",
+      "url": "https://www.lg.com/us/support/help-library/lg-microwave-cleaning--20154856102019",
+      "verified": true,
+      "supports": "공개 본문에서 물그릇을2~3분가열하여스팀으로음식물을부드럽게/느슨하게만든뒤따뜻한젖은천으로닦기 확인. 유리접시와회전링분리세척. LG의시간은삼성분량에붙이지않음. 검색결과와원래열린본문확인 후 후속find재접근에실패했으므로검수도직접확인할것."
+    },
+    {
+      "title": "Whirlpool: How to clean a microwave",
+      "url": "https://www.whirlpool.com/blog/kitchen/how-to-clean-a-microwave.html",
+      "verified": true,
+      "supports": "공개본문208~220행: 물로수증기를내굳은때를느슨하게하고부드러운천으로세척/헹굼/건조.1컵3~4분이라는이문서의수치는선택처방에섞지않음."
+    },
+    {
+      "title": "Emma Christensen: How to clean microwave with lemon",
+      "url": "https://www.thekitchn.com/how-to-clean-your-microwave-with-just-a-lemon-cleaning-lessons-from-the-kitchn-200294",
+      "verified": true,
+      "supports": "천장부터아래로닦기,잘안떨어지는부분천적셔닦기,문과회전접시정리. 레몬반컵/3분/5분을선택처방에합치지않음."
+    },
+    {
+      "title": "LG전자서비스: 전자레인지 청소 안내 공개 영상 설명",
+      "url": "https://www.youtube.com/watch?v=nmA4tlIVhMI",
+      "verified": true,
+      "supports": "공식 공개 설명의전원플러그분리와부드러운천/스펀지닦기 확인. 해당영상의스팀오븐물통/받침구조는일반전자레인지에확대하지않음."
+    }
+  ],
+  "discovery_posts": [
+    {
+      "author": "Audrey Bruno",
+      "url": "https://www.self.com/story/13-kitchen-tool-hacks-youll-wish-you-knew-sooner",
+      "field": "주방 도구",
+      "read_scope": "본문 56~77행, 특히 #3 머그컵 활용",
+      "action": "뒤집은 도자기 머그컵의 거친 바닥 테두리에 칼날을 훑어 날을 정리한다.",
+      "payoff": "숫돌이 없을 때 집에 있는 컵으로 무뎌진 칼을 임시 정비한다.",
+      "decision": "검증 대상에 남김. 과정 설명 글이며 직접 실험 증거라고 세지 않음. 후속 두 전문 조리 원문과 직접 인터뷰에서 조건·조작 확인."
+    },
+    {
+      "author": "Jill Nystul",
+      "url": "https://www.onegoodthingbyjillee.com/TEST-KITCHEN-SECRETS/",
+      "field": "요리·준비",
+      "read_scope": "본문 100~127행, 과정 사진 설명",
+      "action": "밀봉한 봉지 속 찬 버터를 밀대/나무주걱으로 두드려 부드럽게 만든다.",
+      "payoff": "전자레인지로 녹이지 않고 레시피용 버터를 빨리 부드럽게 한다.",
+      "decision": "보류: 가정 요리보다 베이킹 상황에 치우치고, 이번 보편성 요구에는 식칼 관리보다 대상이 좁음. 글의 기타 소금·면수 조언은 기본 조리 수칙이라 제외."
+    },
+    {
+      "author": "Jill Nystul",
+      "url": "https://www.onegoodthingbyjillee.com/25-smart-laundry-tips/",
+      "field": "세탁",
+      "read_scope": "본문 89~116행, 153~177행",
+      "action": "건조기 안에 울 드라이어볼 여러 개를 넣어 빨래를 분리하며 건조한다.",
+      "payoff": "건조 시간을 줄인다는 글의 주장.",
+      "decision": "제외: 건조기 보유와 별도 볼 구매를 전제로 한다. 25% 단축 수치를 검증하지 않았고 이번 보편성 요구에 맞지 않음. 상품 구매 후기를 독립 사실 근거로 쓰지 않음."
+    },
+    {
+      "author": "Shifrah Combiths",
+      "url": "https://www.apartmenttherapy.com/best-way-to-wash-towels-37683951",
+      "field": "세탁",
+      "read_scope": "본문 150~207행. 같은 브랜드 흰 면 수건 세 장 비교와 과정/결과 사진 설명",
+      "action": "베이킹소다는 세탁조에, 식초는 후속 유연제 투입칸에 넣어 서로 다른 단계에서 사용한다.",
+      "payoff": "저자는 수건이 더 밝고 부드러워졌다고 평가한다.",
+      "decision": "제외: 수건 한 장씩의 개인 비교로 잔류 세제·원인·기기 내구성까지 일반화할 수 없으며 당연한 세탁 첨가 안내로 흐르기 쉬움. 식초·베이킹소다를 직접 섞는 발포 세척으로 소개하지 않음."
+    },
+    {
+      "author": "Jill Nystul",
+      "url": "https://www.onegoodthingbyjillee.com/9-UNUSUAL-USES-FOR-HOUSEHOLD-ITEMS/",
+      "field": "청소·재활용",
+      "read_scope": "본문 98~117행과 과정 사진 설명",
+      "action": "젖은 스펀지로 패브릭 표면의 반려동물 털을 모으거나 레몬즙/소금으로 황동 변색을 닦는다.",
+      "payoff": "기존 생활품으로 털을 모으거나 금속 표면 광택을 되찾는다.",
+      "decision": "제외: 털 모으기는 기존 고무장갑·스타킹 청소와 같은 실천에 가까움. 황동 광택은 재질·코팅 조건이 좁아 이번 보편성 요구와 맞지 않음."
+    },
+    {
+      "author": "Emily Smith / Tamara Kelly",
+      "url": "https://www.womanandhome.com/homes/expert-cleaning-hacks/",
+      "field": "청소",
+      "read_scope": "본문 #12~14, 300~328행과 과정 사진 설명",
+      "action": "전자레인지에서 물/레몬의 수증기를 내고 문을 닫아 기다린 다음 천으로 닦는다. 별도로 극세사 밀대의 욕실 벽 활용과 면도거품 김서림 방지도 검토.",
+      "payoff": "마른 찌꺼기를 불려 문지르는 일을 줄임.",
+      "decision": "전자레인지 수증기 기법을 남기고 제조사 안내로 검증. 레몬은 원문 변형이지 필수가 아니라서 선택 처방에서 제외. 면도거품은 별도 제품과 코팅면 검증이 필요해 보류. 밀대는 벽 높이/제품별 고정 조건을 더 검증할 후보로 남김."
+    },
+    {
+      "author": "Ashley Abramson",
+      "url": "https://www.thekitchn.com/tiktok-cleaning-stained-plastic-containers-23422854",
+      "field": "설거지",
+      "read_scope": "본문124~144행, 실제 시도 사진/결과",
+      "action": "물·주방세제·찢은 키친타월을 플라스틱 통에 넣고 뚜껑을 닫아1분 흔들었다.",
+      "payoff": "기름/착색을 없앤다는 SNS 주장을 시험했지만 오래된 착색이 지워지지 않았다.",
+      "decision": "제외: 실제 실패 반례가 있어 통의 오래된 착색을 지운다고 대본을 만들지 않는다. 신선한 기름기만으로 범위를 바꿔 성공을 추정하지 않는다."
+    },
+    {
+      "author": "Emma Christensen",
+      "url": "https://www.thekitchn.com/how-to-clean-your-microwave-with-just-a-lemon-cleaning-lessons-from-the-kitchn-200294",
+      "field": "청소",
+      "read_scope": "본문127~193행,8단계 과정사진/설명",
+      "action": "물/레몬을 가열하고 문 닫은 채 기다린 다음 천장→옆면→바닥→문을 닦고 회전접시를 정리한다.",
+      "payoff": "찌꺼기를 불린 뒤 천으로 닦는 작업을 줄임.",
+      "decision": "독립 과정 확인. 원문의 반컵물·레몬·3분가열·5분대기는 선택한 삼성 물만 처방과 수치를 섞지 않고 별도 변형으로 기록."
+    }
+  ],
+  "viewer_signals": [
+    {
+      "author": "apaul",
+      "date": "2014-12-15",
+      "url": "https://lifehacks.stackexchange.com/questions/1824/cleaning-a-microwave",
+      "body_verified": true,
+      "kind": "독립 이용자 문제 경험과 후속 경험",
+      "observation": "질문에서말라붙은음식을손으로문지르는청소가힘들었다고설명하고자기답변에서동료에게물그릇스팀을배워청소한경험을보고한다.",
+      "limitation": "식당근무경험이므로이사람의20~30분/고출력5~10분/탄것까지제거주장을가정수치로일반화하지않음. 효과원리/처방은제조사원문으로검증."
+    },
+    {
+      "author": "Divi",
+      "date": "2015-12-16",
+      "url": "https://cooking.stackexchange.com/questions/64489/how-to-clean-a-microwave",
+      "body_verified": true,
+      "kind": "별도 이용자 질문",
+      "observation": "평소주방표면용스프레이로전자레인지를닦았으며다른청소방법과피할것을질문한다.",
+      "limitation": "그아래답변을질문자의성공후기나제조사안내로세지않음. 서로다른질문자두사람이며보급률통계로쓰지않음."
+    }
+  ],
+  "candidate_pool": [
+    {
+      "topic": "머그컵 무유약 굽으로 식칼 날 정리",
+      "field": "주방 도구",
+      "format": "technique",
+      "decision": "검증 후 채택: 별도 구매 없이 일상 도구 절삭 상태 개선을 시도하는 임시 기법."
+    },
+    {
+      "topic": "봉지 속 버터를 두드려 빠르게 부드럽게",
+      "field": "요리 준비",
+      "format": "technique",
+      "decision": "보류: 베이킹 상황에 치우침."
+    },
+    {
+      "topic": "울 드라이어볼로 빨래 분리 건조",
+      "field": "세탁",
+      "format": "technique",
+      "decision": "제외: 건조기와 별도 제품 구매가 전제."
+    },
+    {
+      "topic": "수건 세탁에 베이킹소다와 후속 식초 투입",
+      "field": "세탁",
+      "format": "technique",
+      "decision": "제외: 원인/기기/조건 검증 부족, 일상 세탁 첨가 수칙에 가까움."
+    },
+    {
+      "topic": "젖은 스펀지로 반려동물 털 모으기",
+      "field": "청소·재활용",
+      "format": "reuse",
+      "decision": "제외: 기존 장갑/스타킹 털 모으기와 가까운 변형."
+    },
+    {
+      "topic": "레몬즙과 소금으로 황동 광택",
+      "field": "청소",
+      "format": "technique",
+      "decision": "제외: 황동 및 무코팅 조건이 좁음."
+    },
+    {
+      "topic": "머그컵 칼갈이 최종검수",
+      "field": "주방 도구",
+      "format": "technique",
+      "decision": "제외:독립검수 practical_payoff3/watch_worthiness3.예전검수내용유지,문구수정승인받기없음."
+    },
+    {
+      "topic": "키친타월/세제/물로플라스틱통흔들기",
+      "field": "설거지",
+      "format": "technique",
+      "decision": "제외:Ashley의직접시도에서오래된착색제거실패.새기름기에효과를확대추정하지않음.",
+      "url": "https://www.thekitchn.com/tiktok-cleaning-stained-plastic-containers-23422854"
+    },
+    {
+      "topic": "면도거품으로욕실거울김서림줄이기",
+      "field": "청소",
+      "format": "technique",
+      "decision": "보류:면도거품구매/보유와코팅면적합성확인이필요.",
+      "url": "https://www.womanandhome.com/homes/expert-cleaning-hacks/"
+    },
+    {
+      "topic": "물그릇수증기로전자레인지찌꺼기불리기",
+      "field": "청소",
+      "format": "technique",
+      "decision": "채택:희귀고장없이일상적으로생기는마른음식물청소수고를줄이며세제특수기능구매불필요.제조사와독립시연확인."
+    }
+  ],
+  "script_sha256": "469039ea696568a537d8f35a2b753055dd576836e1c276f0c40a9d90d00d7085",
+  "style_file": "youtube_life_tips/_workspace/2026-12-14-007/final.md",
+  "verification_notes": {
+    "style_sequence": "연속초안의주장·결과·순서확정→프로젝트humanize단일패스C-11쉼표3자삭제(자체점검1회수정포함)→6장면분리→의미/조건/연결재확인.",
+    "duration": "미측정.음성/이미지/영상없음.문자수로65~90초통과주장없음.",
+    "source_prescription": "주된물분량/그릇비율/출력/상한/대기는삼성공개일반청소안내2US컵/4US컵/High power5분또는끓을때/1~2분범위에서약500ml/약1L/강출력최대5분및먼저끓으면종료/약2분선택.고정5분완료를보장하지않고기기출력차이를명시. LG2~3분,Whirlpool1컵3~4분,Kitchn레몬반컵3분/5분수치를섞지않음.",
+    "production_boundary": "대본검수까지만.청소시험/가열시간/음성길이실측주장없음.내열그릇의제품표시와용량은후속영상전정확히대조.주방에내열장갑없는시청자는새로구매하지말고뜨거운그릇이안전하게식을때까지기다려도됨(동작변형대본에추가하지않음).",
+    "history": "전체이력에서전자레인지감자요리는있으나청소기법과행동/결과가다름.당근/바나나/사진축소/과자봉지등반려소재제외."
+  },
+  "revision_notes": [
+    {
+      "revision": 1,
+      "reason": "독립검수필수수정:강출력과5분상한을복구하여끓음을보기어려운기기의무기한가열해석방지. 동시에접시분리전바닥닦기중복을줄이고접시아래물기제거를대본에명시. 연속초안다시확정→새humanize단일패스→장면분리."
+    }
+  ],
+  "review_file": "work/previews/2026-12-14-redraft-5/review.json"
+}
