@@ -1197,5 +1197,14 @@
       "run_url": "https://github.com/appleap385-aaz0919/PeaceYourMind/actions/runs/50152612843",
       "at": "2026-12-18T05:41:25.973760+09:00"
     }
+  },
+  "2026-12-18-pm": {
+    "date_kst": "2026-12-18",
+    "slot": "pm",
+    "release_key": "2026-12-18-pm",
+    "status": "uploading",
+    "operation_id": "0d5de629a12044038d692938ba9e0300",
+    "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "publish_at": "2026-12-18T20:12:13.367873+09:00"
   }
 }
