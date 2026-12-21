@@ -1298,9 +1298,11 @@
     "date_kst": "2026-12-21",
     "slot": "pm",
     "release_key": "2026-12-21-pm",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "c461637f2e1a4214a4bf38124003ba1a",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "z1sHrVNrt4Y",
+    "privacy": "private",
     "publish_at": "2026-12-21T21:38:25.093062+09:00"
   }
 }
