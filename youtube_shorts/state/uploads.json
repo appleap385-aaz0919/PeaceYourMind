@@ -1362,9 +1362,11 @@
     "date_kst": "2026-12-23",
     "slot": "pm",
     "release_key": "2026-12-23-pm",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "2416d0a8370445989ed209a2f298f6f9",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "btRyakv8v50",
+    "privacy": "private",
     "publish_at": "2026-12-23T21:12:46.353294+09:00"
   }
 }
