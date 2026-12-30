@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29T17:28:50Z",
+  "version": "2026-12-30T02:04:37Z",
   "subcategories": [
     {
       "id": "anxiety.restless",
@@ -244,15 +244,6 @@
           "source": "theme"
         },
         {
-          "videoId": "95S47AlTMiI",
-          "title": "9-2 고요한 밤 거룩한 밤ㅣAnointing Instrumental Series Vol.9",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-11-12T08:59:09Z",
-          "duration": "PT3M23S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "vIO-56I5Neo",
           "title": "[𝐂𝐂𝐌 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 지나온 날도, 다가올 날도 | 피아노 찬양 | [4시간]",
           "channel": "택피아노 | TAEK PIANO",
@@ -321,6 +312,15 @@
           "channel": "Worship Flow 워십플로우",
           "publishedAt": "2026-12-18T01:32:17Z",
           "duration": "PT1H50S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "imE4VW8oe9k",
+          "title": "[1시간 연속듣기] 예수 아름다우신 피아노 CCM 연주/Beautiful Savior Piano Instrumental(영어가사/Lyrics)",
+          "channel": "Worship Flow 워십플로우",
+          "publishedAt": "2026-12-09T00:32:57Z",
+          "duration": "PT1H4M36S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -587,6 +587,15 @@
           "source": "theme"
         },
         {
+          "videoId": "-bx3IDsah48",
+          "title": "내 안에 가장 귀한 것 · 주께 가오니 · 구주 예수 의지함이 | 꿈의교회 주일 4부 찬양 | 2026.12.27",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-29T21:11:21Z",
+          "duration": "PT14M10S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "E7rwo1b3p30",
           "title": "내가 늘 의지하는 예수 (찬송가 86장) | 김도경 목사 & NEHEMIAH WORSHIPㅣ꿈의교회 예배실황",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -700,15 +709,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-10-18T07:18:58Z",
           "duration": "PT21M36S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "QQUFhLvVo8g",
-          "title": "하나님께서 세상을 사랑하사+주 사랑 놀라와+여호와께 돌아가자+말씀 앞에서 +아무것도 두려워 말라+주 품에| 견두리, 제예희 인도 |GOODTV와 함께하는 꿈의교회 주일저녁 예배실황",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-10-13T03:00:23Z",
-          "duration": "PT20M50S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -1273,6 +1273,15 @@
           "source": "theme"
         },
         {
+          "videoId": "qFMV8rsq3L4",
+          "title": "온 하늘과 땅 찬양해 | 분당우리교회 1부 찬양대 | 2026-12-20",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-23T06:35:21Z",
+          "duration": "PT3M9S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "xVO0Ijuhjzo",
           "title": "[사랑의교회] 할렐루야 - 시온찬양대",
           "channel": "사랑의교회",
@@ -1287,15 +1296,6 @@
           "channel": "사랑의교회",
           "publishedAt": "2026-12-29T04:50:06Z",
           "duration": "PT3M14S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "sdlchEcum90",
-          "title": "[사랑의교회] 천사의 합창 - 할렐루야찬양대",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-28T05:51:40Z",
-          "duration": "PT4M4S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -1327,29 +1327,11 @@
           "source": "theme"
         },
         {
-          "videoId": "GQM6sBAFa3c",
-          "title": "꿈의교회 실시간 _ 곽태호 목사 설교 2026/12/27 _ 1부예배 \"성찬이 있는 예배\"",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-27T04:30:06Z",
-          "duration": "PT34M57S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "ufOi9Y31PQ0",
-          "title": "이제 - 한창수목사 엠마오교회 주일설교 : 갓피플TV [공식제휴]",
-          "channel": "갓피플TV",
-          "publishedAt": "2026-12-26T10:15:39Z",
-          "duration": "PT48M23S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "bz7hToRMBr8",
-          "title": "신나는교회 이정기 목사(CBS 생명의 양식 426회) - 하나님께는 불가능이 없습니다",
-          "channel": "CBS설교",
-          "publishedAt": "2026-12-25T15:00:18Z",
-          "duration": "PT25M1S",
+          "videoId": "hEAHj9kI7hM",
+          "title": "부산영락교회 김모세 목사 | 낮은 곳에서 시작된 계획 [C채널] 비전메세지",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-12-29T23:00:11Z",
+          "duration": "PT23M38S",
           "media_type": "sermon",
           "source": "fallback"
         },
@@ -1372,65 +1354,92 @@
           "source": "fallback"
         },
         {
-          "videoId": "hMeM_h3arv8",
-          "title": "[Full] 진리의 복음적 선포, 성탄 | 누가복음 1장 46절-56절 | 이에스더 목사(요나3일영성원)ㅣ빛으로 소금으로",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-12-21T22:00:00Z",
-          "duration": "PT6M34S",
+          "videoId": "ysbgGoiWI1U",
+          "title": "개혁주의 생명신학, 한국교회의 부흥과 개혁의 마중물 - 작은 통나무 신학교에서 시작된 위대한 부흥",
+          "channel": "CBS설교",
+          "publishedAt": "2026-12-24T13:00:36Z",
+          "duration": "PT4M39S",
           "media_type": "sermon",
           "source": "fallback"
         },
         {
-          "videoId": "32_CQZdZuVM",
-          "title": "백양로교회 정학재 목사 | 주님과 나의 생각의 차이 [C채널] 말씀의창",
-          "channel": "C채널방송 : 설교",
-          "publishedAt": "2026-12-21T14:00:00Z",
-          "duration": "PT24M50S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "lPFPkqjdtpo",
-          "title": "시작보다 끝이 더 아름다워야 한다 - 김은호 목사 | 오륜교회 주일설교 (2026-12-20)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-12-20T08:55:04Z",
-          "duration": "PT46M46S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "LpGwiIOtOsI",
-          "title": "[외부강사설교] 성탄지심(聖誕之心) / 빌립보서 2:5-8 - 진재혁 목사 (케냐 선교사)",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-20T06:35:18Z",
-          "duration": "PT37M27S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "vqMCLfm3lYQ",
-          "title": "[사랑공동체 성경읽기] 히브리서 10~11장",
+          "videoId": "oD3qWzXlzAM",
+          "title": "[사랑공동체 성경읽기] 베드로후서 1~3장",
           "channel": "사랑의교회",
-          "publishedAt": "2026-12-17T21:00:38Z",
-          "duration": "PT8M5S",
+          "publishedAt": "2026-12-21T21:00:02Z",
+          "duration": "PT7M12S",
           "media_type": "sermon",
           "source": "fallback"
         },
         {
-          "videoId": "KNQiP-9iBZQ",
-          "title": "사람의 때와 다른 하나님의 때! 요셉의 반전 스토리 | 정요석 목사 | RE바이블 58편",
+          "videoId": "tPM7KPU3Grg",
+          "title": "민낯을 드러내는 광야 - 이찬수 목사 설교 분당우리교회 : 갓피플TV [공식제휴]",
+          "channel": "갓피플TV",
+          "publishedAt": "2026-12-18T00:30:31Z",
+          "duration": "PT41M30S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "BfDvJjtns_A",
+          "title": "[Full] 사랑의 축복으로 넘치는 가정 | 잠언 5장 15절-23절 | 이에스더 목사(요나3일영성원)ㅣ빛으로 소금으로",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-12-14T22:00:17Z",
+          "duration": "PT6M56S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "d5g8-arofu8",
+          "title": "[주일예배] 부를 자랑하지 말라 (약 5:1-6)_베이직교회_윤준 목사_20261213",
+          "channel": "베이직교회",
+          "publishedAt": "2026-12-13T17:00:41Z",
+          "duration": "PT1H3M35S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "0ctJV6FsQzs",
+          "title": "[3시간] 교회 카페, 예배 준비, 성탄 묵상을 위한 잔잔한 크리스마스 찬송가 재즈 모음🎄(중간 광고 없음) ㅣ Christmas Jazz Hymns",
+          "channel": "CBSJOY",
+          "publishedAt": "2026-12-12T10:00:28Z",
+          "duration": "PT2H45M39S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "LDTMNcTWl-8",
+          "title": "[LIVE] 금요느헤미야기도회 | 말씀의 들숨, 기도의 날숨 _ 누가복음 | 기호현 목사 설교 2026/12/11",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-12T02:58:07Z",
+          "duration": "PT45M12S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "lZfn6RXEIdI",
+          "title": "2026-12-09_훈련수료예배 말씀 암송",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-09T13:22:05Z",
+          "duration": "PT3M58S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "mSZiaJbdxWw",
+          "title": "[사역자설교] 이스라엘아, 들으라 / 신명기 4:9-14 - 임대선 목사 / 김민수 장로 | 2026.12.02",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-02T12:22:24Z",
+          "duration": "PT1H23M13S",
+          "media_type": "sermon",
+          "source": "fallback"
+        },
+        {
+          "videoId": "yXTgLhwBRO8",
+          "title": "자기 의 (1) | R.T. 켄달의 말씀과 성령 | R.T. Kendall's Word and Spirit",
           "channel": "CGN",
-          "publishedAt": "2026-12-10T00:00:39Z",
-          "duration": "PT38M9S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "0oi3WMxDL14",
-          "title": "[335일차] 고린도전서 6~9장 (2026.12.1) | CGN과 함께 일-일 통독(우리말성경)",
-          "channel": "CGN 성경통독",
-          "publishedAt": "2026-11-30T20:00:39Z",
-          "duration": "PT18M50S",
+          "publishedAt": "2026-12-01T07:00:13Z",
+          "duration": "PT27M57S",
           "media_type": "sermon",
           "source": "fallback"
         },
@@ -1444,38 +1453,29 @@
           "source": "fallback"
         },
         {
-          "videoId": "01szW3PCCN4",
-          "title": "[아침예배] 교회, 그리스도의 편지 (고후 3:1-11)_베이직교회_안신기 목사_20261125",
-          "channel": "베이직교회",
-          "publishedAt": "2026-11-24T22:10:35Z",
-          "duration": "PT42M35S",
+          "videoId": "PSCYLs8jfww",
+          "title": "[325일차] 사도행전 14~16장 (2026.11.21) | CGN과 함께 일-일 통독(우리말성경)",
+          "channel": "CGN 성경통독",
+          "publishedAt": "2026-11-20T20:00:16Z",
+          "duration": "PT19M8S",
           "media_type": "sermon",
           "source": "fallback"
         },
         {
-          "videoId": "_JCRgqr_sYM",
-          "title": "2026-11-18 (수) | 맞는 말인데, 왜 이렇게 아플까? | 욥기 4장 3-9절 | 박기범 목사 | 분당우리교회 새벽기도회",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-11-17T21:37:56Z",
-          "duration": "PT1H16M11S",
-          "media_type": "sermon",
-          "source": "fallback"
-        },
-        {
-          "videoId": "-o4xkxkcZiU",
-          "title": "엘 칸나: 나를 향한 하나님의 질투 - 주경훈 목사 | 오륜교회 주일설교 (2026-11-08)",
+          "videoId": "B4ROTKCX-Zg",
+          "title": "너희가 섬길 자를 오늘 택하라 - 주경훈 목사 | 오륜교회 주일설교 (2026-11-01)",
           "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-11-08T09:00:32Z",
-          "duration": "PT44M7S",
+          "publishedAt": "2026-11-01T08:50:07Z",
+          "duration": "PT44M27S",
           "media_type": "sermon",
           "source": "fallback"
         },
         {
-          "videoId": "Ao819pQCQhI",
-          "title": "김관성 목사  낮은담교회 새벽만나   2026. 11. 3 “종의 자리를 일러주신 주님” 누가복음 17:1-10",
+          "videoId": "7XXS09sSx84",
+          "title": "최일관 목사  낮은담교회 새벽만나   2026. 10. 12 “아직 기회가 있습니다” 누가복음 13:1-9",
           "channel": "낮은담교회",
-          "publishedAt": "2026-11-02T21:31:28Z",
-          "duration": "PT16M52S",
+          "publishedAt": "2026-10-11T21:39:10Z",
+          "duration": "PT15M56S",
           "media_type": "sermon",
           "source": "fallback"
         }
@@ -1581,15 +1581,6 @@
           "source": "theme"
         },
         {
-          "videoId": "bNK5ji81M3w",
-          "title": "용서 - 이태재 목사 설교 순전한교회 : 갓피플TV [공식제휴]",
-          "channel": "갓피플TV",
-          "publishedAt": "2026-12-07T20:45:21Z",
-          "duration": "PT1H4M5S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "w2BAFw9TjSg",
           "title": "연동교회 김주용 목사(TV강단 411회) - 새 영으로 읽는 에스겔 (21) 엎드려 부르짖는 중보자",
           "channel": "CBS설교",
@@ -1631,6 +1622,15 @@
           "channel": "CBS설교",
           "publishedAt": "2026-12-17T00:03:56Z",
           "duration": "PT24M46S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "OKSl-l12LYk",
+          "title": "제자광성교회 박한수 목사 | 너는 부르짖으라(188) 기도가 불타는 교회가 되자!(2) [C채널] 금요성령집회",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-12-13T23:00:20Z",
+          "duration": "PT44M59S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -1707,20 +1707,11 @@
           "source": "theme"
         },
         {
-          "videoId": "xhFTPJGnKfk",
-          "title": "축복 메들리 - 옹기장이 | W FESTIVAL CHOIR 2026 LIVE",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-12-25T09:26:15Z",
-          "duration": "PT5M50S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "ONPXija9_2U",
-          "title": "그 얘기 들어봤니 + 예수님은 나의 왕 + 럽럽 LOVE LOVE + 천사들의 노래가 + 저 들 밖에 한밤중에 + 그 크신 하나님의 사랑 | 꿈의교회 성탄전야제",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-24T06:28:09Z",
-          "duration": "PT17M56S",
+          "videoId": "g2wIACi88pQ",
+          "title": "[사랑의교회] 주의 손에 나의 손을 포개고 - 소프라노 박송이 (피아노: 손유리 집사)",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-28T05:51:05Z",
+          "duration": "PT3M8S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -1734,6 +1725,15 @@
           "source": "fallback"
         },
         {
+          "videoId": "fEEUHLUuWVM",
+          "title": "분당우리교회 주일 찬양 | 2026-12-20",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-23T06:35:30Z",
+          "duration": "PT14M21S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
           "videoId": "ngY0PB9DTbg",
           "title": "🎄성탄특집🎄이번 크리스마스는 옹기장이의 찬양과 함께❤️ | 옹기장이선교단 | THE NEW 하늘빛향기 61편",
           "channel": "CGN",
@@ -1743,11 +1743,29 @@
           "source": "fallback"
         },
         {
-          "videoId": "dCPYtxMrxFU",
-          "title": "[사랑의교회] 놀랍다 주님의 큰 은혜/이 땅 위에 오신/부흥",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-15T00:53:01Z",
-          "duration": "PT10M23S",
+          "videoId": "stQRwDt2rCU",
+          "title": "주 예수 내 맘에 들어와 + 우리를 죄에서 구하시려 + 오랫동안 모든 죄 가운데 빠져 + 예수 우리들의 밝은 빛 | 오륜교회 주일 2부예배 찬양 헤세드 (2026-12-20)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-20T08:54:41Z",
+          "duration": "PT14M38S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "79ciJxH3YIs",
+          "title": "다 와서 찬양해 | 김도경 목사 & NEHEMIAH WORSHIPㅣ꿈의교회 예배실황",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-19T05:06:41Z",
+          "duration": "PT3M55S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "w3Czl4l3_t4",
+          "title": "28년 차 찬양사역자가 오디션 첫 도전에 우승하기까지 | 장근희 찬양사역자 | THE NEW 하늘빛향기 60편",
+          "channel": "CGN",
+          "publishedAt": "2026-12-15T00:00:26Z",
+          "duration": "PT41M30S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -1761,29 +1779,20 @@
           "source": "fallback"
         },
         {
-          "videoId": "lZEaZVGOlbk",
-          "title": "2026-12-09_훈련수료예배 특송",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-12-09T13:22:08Z",
-          "duration": "PT4M10S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "F640ys3tPAQ",
-          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 내 영혼의 찬양 | 공개방송 3부",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-12-09T08:16:04Z",
-          "duration": "PT17M30S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
           "videoId": "6gILwF4iMWQ",
           "title": "[사랑의교회] 생명의 양식 - 소프라노 박은영 (바이올린: 이수민 집사, 피아노: 손유리 집사)",
           "channel": "사랑의교회",
           "publishedAt": "2026-12-07T05:30:37Z",
           "duration": "PT3M9S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "dKc_IIF9qzA",
+          "title": "2026-11-29 | 옳은 길 따르라 + Praise | 2청 2팀 | 젊은 세대 예배 특별 찬양",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-02T07:07:35Z",
+          "duration": "PT5M42S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -1806,38 +1815,29 @@
           "source": "fallback"
         },
         {
-          "videoId": "GhHVPAisWU4",
-          "title": "아버지 품안에서 난 | ANOINTING CLIP ",
+          "videoId": "glttu2aJOco",
+          "title": "[CCM 𝐏𝐥𝐚y𝐥𝐢𝐬𝐭] 하나님 안에서 함께 걷는 이 길 🌿 | 한 마음으로 주님을 찬양하는 공동체 워십 모음 🎧ㅣ GIFTED, WELOVE, 어노인팅, 잔치공동체, 마커스",
+          "channel": "CBS설교",
+          "publishedAt": "2026-11-24T07:08:15Z",
+          "duration": "PT22M56S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "Sd-pJ7voOuU",
+          "title": "2026_1022ㅣ어노인팅목요예배ㅣ인도_ 박기범",
           "channel": "ANOINTING",
-          "publishedAt": "2026-11-16T09:00:10Z",
-          "duration": "PT4M22S",
+          "publishedAt": "2026-10-28T09:00:05Z",
+          "duration": "PT1H51M43S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "r5jqQSYKRmw",
-          "title": "마음에 가득한 의심을 + 주님 뜻대로 살기로 했네 + 주님 한 분만으로 | 오륜교회 주일 4부예배 찬양 블레싱워십 (2026-11-08)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-11-08T09:00:01Z",
-          "duration": "PT15M55S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "ryR9BkCwNGY",
-          "title": "날 찾으신 주의 은혜 | ANOINTING CLIP",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-10-09T09:00:25Z",
-          "duration": "PT6M4S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "LetNhK6LiFM",
-          "title": "찬양하는 나의 삶 | 옹기장이 40주년 카운트다운콘서트 2026",
+          "videoId": "v1909hMdV7g",
+          "title": "내 마음을 가득 채운 | 옹기장이 40주년 카운트다운콘서트 2026",
           "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-10-07T13:32:01Z",
-          "duration": "PT4M13S",
+          "publishedAt": "2026-10-14T05:29:49Z",
+          "duration": "PT5M9S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -2411,15 +2411,6 @@
           "source": "theme"
         },
         {
-          "videoId": "Qhg0QbDXw_E",
-          "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-11-07T04:10:21Z",
-          "duration": "PT23M48S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "o0FRHDbIXzM",
           "title": "밤이나 낮이나 + 죄 많은 이 세상은 + 하나님의 나팔 소리 + 우리 주 하나님 + 하늘 소망 | 오륜교회 주일 4부예배 찬양 블레싱워십 (2026-10-11)",
           "channel": "오륜교회 oryunchurch",
@@ -2492,6 +2483,15 @@
           "source": "theme"
         },
         {
+          "videoId": "KN9tp2I7Yok",
+          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-04T07:14:04Z",
+          "duration": "PT22M32S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "wxkvIQ5VjsE",
           "title": "슬픈 마음 있는 사람 + 예수 열방의 소망 + 답이 되신 예수 + 오직 주만이 | 오륜교회 수요 오전예배 찬양 헤세드 (2026-12-16)",
           "channel": "오륜교회 oryunchurch",
@@ -2537,11 +2537,11 @@
           "source": "theme"
         },
         {
-          "videoId": "KN9tp2I7Yok",
-          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-04T07:14:04Z",
-          "duration": "PT22M32S",
+          "videoId": "Qhg0QbDXw_E",
+          "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-11-07T04:10:21Z",
+          "duration": "PT23M48S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -2781,15 +2781,6 @@
           "source": "theme"
         },
         {
-          "videoId": "o0FRHDbIXzM",
-          "title": "밤이나 낮이나 + 죄 많은 이 세상은 + 하나님의 나팔 소리 + 우리 주 하나님 + 하늘 소망 | 오륜교회 주일 4부예배 찬양 블레싱워십 (2026-10-11)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-10-11T09:00:23Z",
-          "duration": "PT15M56S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "37qN_Bl_58c",
           "title": "[주일찬양] 판교채플 / 26.11.08 / 생명 주께 있네 / 예수 안에 소망 있네 / 이 몸의 소망 무엔가",
           "channel": "우리들교회",
@@ -2844,6 +2835,15 @@
           "source": "theme"
         },
         {
+          "videoId": "KN9tp2I7Yok",
+          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-04T07:14:04Z",
+          "duration": "PT22M32S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "wxkvIQ5VjsE",
           "title": "슬픈 마음 있는 사람 + 예수 열방의 소망 + 답이 되신 예수 + 오직 주만이 | 오륜교회 수요 오전예배 찬양 헤세드 (2026-12-16)",
           "channel": "오륜교회 oryunchurch",
@@ -2889,20 +2889,20 @@
           "source": "theme"
         },
         {
-          "videoId": "KN9tp2I7Yok",
-          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-04T07:14:04Z",
-          "duration": "PT22M32S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "Qhg0QbDXw_E",
           "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
           "channel": "김학중 목사_꿈의교회 미디어교회",
           "publishedAt": "2026-11-07T04:10:21Z",
           "duration": "PT23M48S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "o0FRHDbIXzM",
+          "title": "밤이나 낮이나 + 죄 많은 이 세상은 + 하나님의 나팔 소리 + 우리 주 하나님 + 하늘 소망 | 오륜교회 주일 4부예배 찬양 블레싱워십 (2026-10-11)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-10-11T09:00:23Z",
+          "duration": "PT15M56S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -2998,15 +2998,6 @@
           "source": "theme"
         },
         {
-          "videoId": "OKSl-l12LYk",
-          "title": "제자광성교회 박한수 목사 | 너는 부르짖으라(188) 기도가 불타는 교회가 되자!(2) [C채널] 금요성령집회",
-          "channel": "C채널방송 : 설교",
-          "publishedAt": "2026-12-13T23:00:20Z",
-          "duration": "PT44M59S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "w2BAFw9TjSg",
           "title": "연동교회 김주용 목사(TV강단 411회) - 새 영으로 읽는 에스겔 (21) 엎드려 부르짖는 중보자",
           "channel": "CBS설교",
@@ -3030,6 +3021,15 @@
           "channel": "CBS설교",
           "publishedAt": "2026-10-20T00:24:47Z",
           "duration": "PT25M1S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "OKSl-l12LYk",
+          "title": "제자광성교회 박한수 목사 | 너는 부르짖으라(188) 기도가 불타는 교회가 되자!(2) [C채널] 금요성령집회",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-12-13T23:00:20Z",
+          "duration": "PT44M59S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -3169,11 +3169,11 @@
           "source": "theme"
         },
         {
-          "videoId": "a6PBVBMe_Mw",
-          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢st] 지친 삶에 다가와 곁을 지켜주시는 주님의 음성 🎧 | 마음의 쉼과 회복 ccm | 위로 찬양 | 러빔, 이룸워십, 오벧, 잔치공동체, 어노인팅",
+          "videoId": "fjnhvw_BI1M",
+          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 가을에 다시 부르는 찬양🎧 | 위로 찬양 | 김대환, 피아워십, 브라이언킴, 마커스워십, 어노인팅",
           "channel": "CBS설교",
-          "publishedAt": "2026-09-02T07:38:21Z",
-          "duration": "PT29M44S",
+          "publishedAt": "2026-09-10T08:33:33Z",
+          "duration": "PT25M57S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -3232,6 +3232,15 @@
           "source": "theme"
         },
         {
+          "videoId": "a6PBVBMe_Mw",
+          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢st] 지친 삶에 다가와 곁을 지켜주시는 주님의 음성 🎧 | 마음의 쉼과 회복 ccm | 위로 찬양 | 러빔, 이룸워십, 오벧, 잔치공동체, 어노인팅",
+          "channel": "CBS설교",
+          "publishedAt": "2026-09-02T07:38:21Z",
+          "duration": "PT29M44S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "lu65fZUADDo",
           "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 은혜와 위로가 되는 찬양🎧 | 찬양 모음집 | 어노인팅,  피아워십, 브라운워십, 한웅재, 원두패밀리",
           "channel": "CBS설교",
@@ -3241,83 +3250,74 @@
           "source": "theme"
         },
         {
-          "videoId": "fjnhvw_BI1M",
-          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 가을에 다시 부르는 찬양🎧 | 위로 찬양 | 김대환, 피아워십, 브라이언킴, 마커스워십, 어노인팅",
-          "channel": "CBS설교",
-          "publishedAt": "2026-09-10T08:33:33Z",
-          "duration": "PT25M57S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "zvGZ09sCE0k",
-          "title": "주 예수보다 더 귀한 것은 없네 + 예수보다 더 좋은 친구 없네 + 약할 때 강함되시네 | 오륜교회 주일 2부예배 찬양 헤세드 (2026-12-27)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-12-27T08:57:58Z",
-          "duration": "PT15M49S",
+          "videoId": "bw3Q7jMPlOg",
+          "title": "[크리스마스 찬양] 동방에서 박사들 (116장) | 찬양사역자 지선",
+          "channel": "극동방송",
+          "publishedAt": "2026-12-23T07:25:02Z",
+          "duration": "PT3M59S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "uFs_KP51FI0",
-          "title": "영원히 메들리 - 옹기장이 | W FESTIVAL CHOIR 2026 LIVE",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-12-25T09:29:53Z",
-          "duration": "PT5M20S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "fEEUHLUuWVM",
-          "title": "분당우리교회 주일 찬양 | 2026-12-20",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-12-23T06:35:30Z",
-          "duration": "PT14M21S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "Oyq6YT0Bnvg",
-          "title": "[사랑의교회] 그 맑고 환한 밤중에 - 소프라노 인성희, 테너 권오혁 (피아노: 손유리 집사)",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-21T05:24:52Z",
-          "duration": "PT3M12S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "HvxMk_cMJnQ",
-          "title": "2026/12/13(주일) 꿈의교회, 기드온 콰이어_찬양해 소리쳐",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-15T02:00:01Z",
-          "duration": "PT3M44S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "w3Czl4l3_t4",
-          "title": "28년 차 찬양사역자가 오디션 첫 도전에 우승하기까지 | 장근희 찬양사역자 | THE NEW 하늘빛향기 60편",
+          "videoId": "ngY0PB9DTbg",
+          "title": "🎄성탄특집🎄이번 크리스마스는 옹기장이의 찬양과 함께❤️ | 옹기장이선교단 | THE NEW 하늘빛향기 61편",
           "channel": "CGN",
-          "publishedAt": "2026-12-15T00:00:26Z",
-          "duration": "PT41M30S",
+          "publishedAt": "2026-12-22T00:00:20Z",
+          "duration": "PT39M",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "8Xdaf0JASOE",
-          "title": "[주일찬양] 판교채플 / 26.12.13 / 부르신 곳에서  / 세상 모든 풍파 너를 흔들어 / 선한 능력으로",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-13T07:14:27Z",
-          "duration": "PT14M48S",
+          "videoId": "nxvnBlKdDOE",
+          "title": "주 이름 찬양 + 주를 앙모하는 자 + 믿음으로 서리라 + 푯대를 향하여 | 오륜교회 주일 6부예배 찬양 하이프레이즈 (2026-12-20)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-20T08:55:01Z",
+          "duration": "PT16M",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "DOTzQ7p_zBs",
-          "title": "2026_1105ㅣ어노인팅목요예배ㅣ인도_ 소병찬",
+          "videoId": "rg3Mk-4bACM",
+          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 해피 크리스마스 | 예수님의 탄생을 찬양",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-12-11T09:28:44Z",
+          "duration": "PT16M5S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "6OxM_SaJi-o",
+          "title": "[사랑의교회] 내 영혼의 그윽히 깊은 데서 - 메조 소프라노 이주영 (첼로: 김트인 성도, 피아노: 손유리 집사)",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-07T05:29:30Z",
+          "duration": "PT3M45S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "ENfAmgHDR78",
+          "title": "분당우리교회 주일 찬양 | 2026-11-22",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-11-25T08:46:03Z",
+          "duration": "PT13M38S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "pI3YQwrBy54",
+          "title": "20260329주일 송정소망교회 광주극동방송 어린이합창단 찬양",
+          "channel": "광주극동방송",
+          "publishedAt": "2026-11-25T08:13:21Z",
+          "duration": "PT16M12S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "MzfBXwq-jss",
+          "title": "2026_1112ㅣ어노인팅목요예배ㅣ인도_ 강슬기",
           "channel": "ANOINTING",
-          "publishedAt": "2026-11-11T09:00:18Z",
-          "duration": "PT2H56S",
+          "publishedAt": "2026-11-18T09:00:33Z",
+          "duration": "PT1H58M42S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -3522,15 +3522,6 @@
           "source": "theme"
         },
         {
-          "videoId": "37qN_Bl_58c",
-          "title": "[주일찬양] 판교채플 / 26.11.08 / 생명 주께 있네 / 예수 안에 소망 있네 / 이 몸의 소망 무엔가",
-          "channel": "우리들교회",
-          "publishedAt": "2026-11-08T08:04:31Z",
-          "duration": "PT14M38S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "9i9QTcZX6bY",
           "title": "[사랑의교회] 나를 향한 주의 사랑/예수 열방의 소망/영광의 이름 예수/모든 능력과 모든 권세/주 예수 나의 산 소망",
           "channel": "사랑의교회",
@@ -3572,6 +3563,15 @@
           "channel": "김학중 목사_꿈의교회 미디어교회",
           "publishedAt": "2026-10-10T02:12:40Z",
           "duration": "PT24M50S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "KN9tp2I7Yok",
+          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-04T07:14:04Z",
+          "duration": "PT22M32S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -3639,15 +3639,6 @@
           "source": "theme"
         },
         {
-          "videoId": "KN9tp2I7Yok",
-          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-04T07:14:04Z",
-          "duration": "PT22M32S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "Qhg0QbDXw_E",
           "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -3662,6 +3653,15 @@
           "channel": "오륜교회 oryunchurch",
           "publishedAt": "2026-10-11T09:00:23Z",
           "duration": "PT15M56S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "37qN_Bl_58c",
+          "title": "[주일찬양] 판교채플 / 26.11.08 / 생명 주께 있네 / 예수 안에 소망 있네 / 이 몸의 소망 무엔가",
+          "channel": "우리들교회",
+          "publishedAt": "2026-11-08T08:04:31Z",
+          "duration": "PT14M38S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -3712,33 +3712,6 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "ucrIamqcEDI",
-          "title": "故 트루디 사모(1938~2026.11.27) | 김장환 목사 부인 | 오늘도 임마누엘 - 내가 만난 하나님(2001.7.9. CTS 방송)",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-11-27T10:10:30Z",
-          "duration": "PT46M40S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "Kcwg6UtMiOE",
-          "title": "그리스도를 존귀하게 하는 삶 (1) | 존 파이퍼의 더 바이블 | John Piper's The Bible",
-          "channel": "CGN",
-          "publishedAt": "2026-10-29T07:00:24Z",
-          "duration": "PT23M57S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "v-jBVkHJuS8",
-          "title": "[생명의 삶 큐티] 주님이 함께하시며 승리를 주시는 사람 | 역대상 18:1~8 | 도육환 목사 | 261003QT",
-          "channel": "CGN 생명의 삶",
-          "publishedAt": "2026-10-02T15:00:20Z",
-          "duration": "PT12M50S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "jSSJ0VhUBrY",
           "title": "다시 보는 명설교 The울림(옥한흠 목사 135회) - 주의 사랑을 알게 하소서",
           "channel": "CBS설교",
@@ -3784,6 +3757,33 @@
           "source": "theme"
         },
         {
+          "videoId": "SjMrUGDUk74",
+          "title": "살든지 죽든지 그리스도를 존귀하게! : 사도들의 가르침 (38) - 박한수 목사 주일 설교 제자광성교회 : 갓피플TV [공식제휴]",
+          "channel": "갓피플TV",
+          "publishedAt": "2026-12-16T08:15:19Z",
+          "duration": "PT44M16S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "uM0z0gMo6VE",
+          "title": "그리스도를 존귀하게 하는 삶 (2) | 존 파이퍼의 더 바이블 | John Piper's The Bible",
+          "channel": "CGN",
+          "publishedAt": "2026-11-05T07:00:04Z",
+          "duration": "PT23M30S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "nFb5UYHd17c",
+          "title": "[씨채널방송 아침 예배] 끝까지 사랑하심 : 이순창 목사",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-11-04T18:00:19Z",
+          "duration": "PT10M17S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "RyFki8u70Og",
           "title": "2026/12/20(주일) 꿈의교회, 기드온 콰이어_곧 오소서 임마누엘",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -3820,6 +3820,15 @@
           "source": "theme"
         },
         {
+          "videoId": "YJ3HMBjXY2I",
+          "title": "새빛교회 김용일 목사 | 임마누엘(3) 천사 [C채널] 비전메시지",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-12-29T23:30:16Z",
+          "duration": "PT22M50S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "nQE6w8aP_dA",
           "title": "새빛교회 김용일 목사 | 임마누엘(2) 목자 [C채널] 비전메시지",
           "channel": "C채널방송 : 설교",
@@ -3838,38 +3847,29 @@
           "source": "theme"
         },
         {
-          "videoId": "SjMrUGDUk74",
-          "title": "살든지 죽든지 그리스도를 존귀하게! : 사도들의 가르침 (38) - 박한수 목사 주일 설교 제자광성교회 : 갓피플TV [공식제휴]",
-          "channel": "갓피플TV",
-          "publishedAt": "2026-12-16T08:15:19Z",
-          "duration": "PT44M16S",
+          "videoId": "ucrIamqcEDI",
+          "title": "故 트루디 사모(1938~2026.11.27) | 김장환 목사 부인 | 오늘도 임마누엘 - 내가 만난 하나님(2001.7.9. CTS 방송)",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-11-27T10:10:30Z",
+          "duration": "PT46M40S",
           "media_type": "sermon",
           "source": "theme"
         },
         {
-          "videoId": "uM0z0gMo6VE",
-          "title": "그리스도를 존귀하게 하는 삶 (2) | 존 파이퍼의 더 바이블 | John Piper's The Bible",
+          "videoId": "Kcwg6UtMiOE",
+          "title": "그리스도를 존귀하게 하는 삶 (1) | 존 파이퍼의 더 바이블 | John Piper's The Bible",
           "channel": "CGN",
-          "publishedAt": "2026-11-05T07:00:04Z",
-          "duration": "PT23M30S",
+          "publishedAt": "2026-10-29T07:00:24Z",
+          "duration": "PT23M57S",
           "media_type": "sermon",
           "source": "theme"
         },
         {
-          "videoId": "nFb5UYHd17c",
-          "title": "[씨채널방송 아침 예배] 끝까지 사랑하심 : 이순창 목사",
-          "channel": "C채널방송 : 설교",
-          "publishedAt": "2026-11-04T18:00:19Z",
-          "duration": "PT10M17S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "7Pre07tVJfc",
-          "title": "새빛교회 김용일 목사 | 임마누엘(1) 베들레헴 [C채널] 비전메시지",
-          "channel": "C채널방송 : 설교",
-          "publishedAt": "2026-12-15T23:30:24Z",
-          "duration": "PT21M11S",
+          "videoId": "v-jBVkHJuS8",
+          "title": "[생명의 삶 큐티] 주님이 함께하시며 승리를 주시는 사람 | 역대상 18:1~8 | 도육환 목사 | 261003QT",
+          "channel": "CGN 생명의 삶",
+          "publishedAt": "2026-10-02T15:00:20Z",
+          "duration": "PT12M50S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -4118,15 +4118,6 @@
           "source": "theme"
         },
         {
-          "videoId": "IHeL8PQbW3o",
-          "title": "[Full] 부흥어게인 105차 집회 | 기도의 회복  | 대전제일교회",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-09-29T22:00:15Z",
-          "duration": "PT42M57S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "U5wtKnwjJVk",
           "title": "청주금천교회 김진홍 목사 | 자존감의 회복 [C채널] 말씀의창",
           "channel": "C채널방송 : 설교",
@@ -4159,6 +4150,15 @@
           "channel": "갓피플TV",
           "publishedAt": "2026-12-08T10:15:31Z",
           "duration": "PT59M5S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "1hXgb4O8I5A",
+          "title": "회개가 회복되는 진짜 성탄절 : 한창수 목사 - 규장 갓피플 아침예배",
+          "channel": "갓피플TV",
+          "publishedAt": "2026-12-13T22:45:18Z",
+          "duration": "PT24M43S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -4379,6 +4379,15 @@
           "source": "theme"
         },
         {
+          "videoId": "a6PBVBMe_Mw",
+          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢st] 지친 삶에 다가와 곁을 지켜주시는 주님의 음성 🎧 | 마음의 쉼과 회복 ccm | 위로 찬양 | 러빔, 이룸워십, 오벧, 잔치공동체, 어노인팅",
+          "channel": "CBS설교",
+          "publishedAt": "2026-09-02T07:38:21Z",
+          "duration": "PT29M44S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "lu65fZUADDo",
           "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 은혜와 위로가 되는 찬양🎧 | 찬양 모음집 | 어노인팅,  피아워십, 브라운워십, 한웅재, 원두패밀리",
           "channel": "CBS설교",
@@ -4397,15 +4406,6 @@
           "source": "theme"
         },
         {
-          "videoId": "a6PBVBMe_Mw",
-          "title": "[CCM 𝐏𝐥𝐚𝐲𝐥𝐢st] 지친 삶에 다가와 곁을 지켜주시는 주님의 음성 🎧 | 마음의 쉼과 회복 ccm | 위로 찬양 | 러빔, 이룸워십, 오벧, 잔치공동체, 어노인팅",
-          "channel": "CBS설교",
-          "publishedAt": "2026-09-02T07:38:21Z",
-          "duration": "PT29M44S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "mqqjOHvGy-g",
           "title": "[크리스마스 찬양] 아기 예수 나셨네 (106장) | 찬양사역자 지선",
           "channel": "극동방송",
@@ -4415,29 +4415,29 @@
           "source": "fallback"
         },
         {
-          "videoId": "79ciJxH3YIs",
-          "title": "다 와서 찬양해 | 김도경 목사 & NEHEMIAH WORSHIPㅣ꿈의교회 예배실황",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-19T05:06:41Z",
-          "duration": "PT3M55S",
+          "videoId": "rg3Mk-4bACM",
+          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 해피 크리스마스 | 예수님의 탄생을 찬양",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-12-11T09:28:44Z",
+          "duration": "PT16M5S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "Ved7o6zIRs0",
-          "title": "[Playlist] 이번 크리스마스는 이걸로 준비한다 ✨ 옹기장이 크리스마스 하모니 찬양 3시간 연속듣기",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-11-30T15:03:58Z",
-          "duration": "PT3H9M42S",
+          "videoId": "6OxM_SaJi-o",
+          "title": "[사랑의교회] 내 영혼의 그윽히 깊은 데서 - 메조 소프라노 이주영 (첼로: 김트인 성도, 피아노: 손유리 집사)",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-07T05:29:30Z",
+          "duration": "PT3M45S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "57-0XpK7aL0",
-          "title": "전부 | ANOINTING CLIP",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-11-23T09:00:36Z",
-          "duration": "PT5M38S",
+          "videoId": "pI3YQwrBy54",
+          "title": "20260329주일 송정소망교회 광주극동방송 어린이합창단 찬양",
+          "channel": "광주극동방송",
+          "publishedAt": "2026-11-25T08:13:21Z",
+          "duration": "PT16M12S",
           "media_type": "worship",
           "source": "fallback"
         }
@@ -4451,15 +4451,6 @@
       ],
       "media_default": "worship",
       "videos": [
-        {
-          "videoId": "zmEKm69V4BM",
-          "title": "아틀란타 벧엘교회 이혜진 목사(TV강단 4회) - 창세기 강해 4 안식하시니라",
-          "channel": "CBS설교",
-          "publishedAt": "2026-11-19T23:59:19Z",
-          "duration": "PT23M39S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
         {
           "videoId": "2MK0SRxpmKo",
           "title": "포항동부교회 김영걸 목사┃수고하고 무거운 짐진 자 [C채널] 말씀의창",
@@ -4587,15 +4578,6 @@
           "source": "theme"
         },
         {
-          "videoId": "IHeL8PQbW3o",
-          "title": "[Full] 부흥어게인 105차 집회 | 기도의 회복  | 대전제일교회",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-09-29T22:00:15Z",
-          "duration": "PT42M57S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "U5wtKnwjJVk",
           "title": "청주금천교회 김진홍 목사 | 자존감의 회복 [C채널] 말씀의창",
           "channel": "C채널방송 : 설교",
@@ -4628,6 +4610,24 @@
           "channel": "갓피플TV",
           "publishedAt": "2026-12-08T10:15:31Z",
           "duration": "PT59M5S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "zmEKm69V4BM",
+          "title": "아틀란타 벧엘교회 이혜진 목사(TV강단 4회) - 창세기 강해 4 안식하시니라",
+          "channel": "CBS설교",
+          "publishedAt": "2026-11-19T23:59:19Z",
+          "duration": "PT23M39S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "kKukUb44bXA",
+          "title": "2026-08-16 | 쉼이 없는 당신에게 | 하진호 목사 | 분당우리교회 주일설교",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-08-16T08:00:23Z",
+          "duration": "PT39M21S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -4722,11 +4722,20 @@
           "source": "theme"
         },
         {
-          "videoId": "bw3Q7jMPlOg",
-          "title": "[크리스마스 찬양] 동방에서 박사들 (116장) | 찬양사역자 지선",
+          "videoId": "r0l7hTk1OXQ",
+          "title": "[사랑의교회] 만 입이 내게 있으면/놀라우신 은혜/죄에서 자유를 얻게 함은/비 준비하시니/나는 찬양하리라",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-29T04:53:02Z",
+          "duration": "PT20M43S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "mqqjOHvGy-g",
+          "title": "[크리스마스 찬양] 아기 예수 나셨네 (106장) | 찬양사역자 지선",
           "channel": "극동방송",
-          "publishedAt": "2026-12-23T07:25:02Z",
-          "duration": "PT3M59S",
+          "publishedAt": "2026-12-23T07:26:24Z",
+          "duration": "PT3M35S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -4749,56 +4758,47 @@
           "source": "fallback"
         },
         {
-          "videoId": "UAilTrqItDQ",
-          "title": "주 하나님 독생자 예수 + 주님의 마음 있는 곳 + 주께 가오니 | 오륜교회 주일 6부예배 찬양 하이프레이즈 (2026-12-13)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-12-13T09:00:17Z",
-          "duration": "PT15M17S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "WDUiDo4nuZE",
-          "title": "좋으신 하나님 | 옹기장이 40주년 카운트다운 앙코르 콘서트 2026",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-12-10T14:29:24Z",
-          "duration": "PT5M34S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "F640ys3tPAQ",
-          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 내 영혼의 찬양 | 공개방송 3부",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-12-09T08:16:04Z",
-          "duration": "PT17M30S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "6OxM_SaJi-o",
-          "title": "[사랑의교회] 내 영혼의 그윽히 깊은 데서 - 메조 소프라노 이주영 (첼로: 김트인 성도, 피아노: 손유리 집사)",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-07T05:29:30Z",
-          "duration": "PT3M45S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "S-MrK4GEQ8Q",
-          "title": "[주일찬양] 휘문채플 / 26.12.06 / 주 안에 있는 나에게 / 충만 / 어려운 일 당할 때",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-06T06:39:43Z",
-          "duration": "PT14M49S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "f_EJ5HRvViw",
-          "title": "[TOP 7 장근희] 찬양은 나의 힘 💗 찬양할 때 가장 아름다운 찬영 사역자 | 힐링보이스",
+          "videoId": "w3Czl4l3_t4",
+          "title": "28년 차 찬양사역자가 오디션 첫 도전에 우승하기까지 | 장근희 찬양사역자 | THE NEW 하늘빛향기 60편",
           "channel": "CGN",
-          "publishedAt": "2026-11-19T09:00:06Z",
-          "duration": "PT32M8S",
+          "publishedAt": "2026-12-15T00:00:26Z",
+          "duration": "PT41M30S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "rg3Mk-4bACM",
+          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 해피 크리스마스 | 예수님의 탄생을 찬양",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-12-11T09:28:44Z",
+          "duration": "PT16M5S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "pI3YQwrBy54",
+          "title": "20260329주일 송정소망교회 광주극동방송 어린이합창단 찬양",
+          "channel": "광주극동방송",
+          "publishedAt": "2026-11-25T08:13:21Z",
+          "duration": "PT16M12S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "anxvgh6VCCs",
+          "title": "내 영혼의 그윽히 깊은데서 | ANOINTING CLIP",
+          "channel": "ANOINTING",
+          "publishedAt": "2026-10-26T09:00:22Z",
+          "duration": "PT8M16S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "SdYBvsleOaE",
+          "title": "예수는 왕 예수는 주 | 옹기장이 40주년 카운트다운콘서트 2026",
+          "channel": "옹기장이선교단 Official",
+          "publishedAt": "2026-10-11T12:00:16Z",
+          "duration": "PT4M48S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -4921,11 +4921,11 @@
           "source": "theme"
         },
         {
-          "videoId": "kKukUb44bXA",
-          "title": "2026-08-16 | 쉼이 없는 당신에게 | 하진호 목사 | 분당우리교회 주일설교",
+          "videoId": "zlewr8oZYxg",
+          "title": "평안과 안식을 위한 멈춤 | 이찬수 목사 | 분당우리교회 주일설교 | 2026-09-13",
           "channel": "분당우리교회",
-          "publishedAt": "2026-08-16T08:00:23Z",
-          "duration": "PT39M21S",
+          "publishedAt": "2026-09-13T20:51:48Z",
+          "duration": "PT43M23S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -4944,6 +4944,15 @@
           "channel": "CBS설교",
           "publishedAt": "2026-09-21T00:11:05Z",
           "duration": "PT27M22S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "kKukUb44bXA",
+          "title": "2026-08-16 | 쉼이 없는 당신에게 | 하진호 목사 | 분당우리교회 주일설교",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-08-16T08:00:23Z",
+          "duration": "PT39M21S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -4971,15 +4980,6 @@
           "channel": "갓피플TV",
           "publishedAt": "2026-09-18T00:30:01Z",
           "duration": "PT39M2S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "zlewr8oZYxg",
-          "title": "평안과 안식을 위한 멈춤 | 이찬수 목사 | 분당우리교회 주일설교 | 2026-09-13",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-09-13T20:51:48Z",
-          "duration": "PT43M23S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -5092,6 +5092,15 @@
           "source": "theme"
         },
         {
+          "videoId": "95S47AlTMiI",
+          "title": "9-2 고요한 밤 거룩한 밤ㅣAnointing Instrumental Series Vol.9",
+          "channel": "ANOINTING",
+          "publishedAt": "2026-11-12T08:59:09Z",
+          "duration": "PT3M23S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "vIO-56I5Neo",
           "title": "[𝐂𝐂𝐌 𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 지나온 날도, 다가올 날도 | 피아노 찬양 | [4시간]",
           "channel": "택피아노 | TAEK PIANO",
@@ -5128,15 +5137,6 @@
           "source": "theme"
         },
         {
-          "videoId": "NERiCLtptcY",
-          "title": "[1시간] 나는 주를 섬기는 것에 후회가 없습니다 | CCM 피아노 찬양 묵상 연주 | Piano Worship",
-          "channel": "mini Music 미니뮤직",
-          "publishedAt": "2026-09-30T06:51:25Z",
-          "duration": "PT1H2M48S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "LOc6XpOK178",
           "title": "[1시간 연속듣기] 참 반가운 성도여 피아노 연주/O Come All Ye Faithful Piano Instrumental/크리스마스 찬양(가사/lyrics)",
           "channel": "Worship Flow 워십플로우",
@@ -5164,20 +5164,20 @@
           "source": "theme"
         },
         {
-          "videoId": "0ctJV6FsQzs",
-          "title": "[3시간] 교회 카페, 예배 준비, 성탄 묵상을 위한 잔잔한 크리스마스 찬송가 재즈 모음🎄(중간 광고 없음) ㅣ Christmas Jazz Hymns",
-          "channel": "CBSJOY",
-          "publishedAt": "2026-12-12T10:00:28Z",
-          "duration": "PT2H45M39S",
+          "videoId": "tphxIjvdT8o",
+          "title": "One True God | 소년부가 온몸으로 드리는 워십댄스 | 꿈의교회 성탄전야제",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-24T06:26:10Z",
+          "duration": "PT4M24S",
           "media_type": "sermon",
           "source": "fallback"
         },
         {
-          "videoId": "AMVoXm_peqE",
-          "title": "최일관 목사  낮은담교회 새벽만나   2026. 10. 6 “아버지께서 아십니다” 누가복음 12:29-34",
-          "channel": "낮은담교회",
-          "publishedAt": "2026-10-06T09:45:20Z",
-          "duration": "PT20M9S",
+          "videoId": "Bbz-lpZkDG4",
+          "title": "[어린이 예배] 스데반이 순교했어요 (사도행전 6장 8절)_베이직교회_20261220",
+          "channel": "베이직교회",
+          "publishedAt": "2026-12-20T01:30:23Z",
+          "duration": "PT16M8S",
           "media_type": "sermon",
           "source": "fallback"
         }
@@ -5345,11 +5345,11 @@
           "source": "theme"
         },
         {
-          "videoId": "Vemrekq-37A",
-          "title": "소망교회 김경진 목사(CBS 소망의 말씀 364회) - 나의 비천함을 돌보셨음이라",
-          "channel": "CBS설교",
-          "publishedAt": "2026-12-21T00:11:08Z",
-          "duration": "PT38M12S",
+          "videoId": "tNpYdiw6neU",
+          "title": "청운교회 이필산 목사 | 한 소망 안에서 [C채널] 비전메시지",
+          "channel": "C채널방송 : 설교",
+          "publishedAt": "2026-12-17T22:00:32Z",
+          "duration": "PT48M49S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -5363,21 +5363,12 @@
           "source": "theme"
         },
         {
-          "videoId": "tNpYdiw6neU",
-          "title": "청운교회 이필산 목사 | 한 소망 안에서 [C채널] 비전메시지",
-          "channel": "C채널방송 : 설교",
-          "publishedAt": "2026-12-17T22:00:32Z",
-          "duration": "PT48M49S",
+          "videoId": "Vemrekq-37A",
+          "title": "소망교회 김경진 목사(CBS 소망의 말씀 364회) - 나의 비천함을 돌보셨음이라",
+          "channel": "CBS설교",
+          "publishedAt": "2026-12-21T00:11:08Z",
+          "duration": "PT38M12S",
           "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "BY6a0x7CY28",
-          "title": "예수 안에 소망 있네 + 이 몸의 소망 무언가 + 예수 열방의 소망 + 새 힘 얻으리 + 내 삶의 이유라 + 밤이나 낮이나  | 이동찬 목사ㅣ꿈의교회 예배실황",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-10-03T01:00:29Z",
-          "duration": "PT27M28S",
-          "media_type": "worship",
           "source": "theme"
         },
         {
@@ -5386,6 +5377,15 @@
           "channel": "김학중 목사_꿈의교회 미디어교회",
           "publishedAt": "2026-10-10T02:12:40Z",
           "duration": "PT24M50S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "KN9tp2I7Yok",
+          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-04T07:14:04Z",
+          "duration": "PT22M32S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -5471,15 +5471,6 @@
           "source": "theme"
         },
         {
-          "videoId": "KN9tp2I7Yok",
-          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-04T07:14:04Z",
-          "duration": "PT22M32S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "Qhg0QbDXw_E",
           "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -5534,6 +5525,15 @@
           "source": "theme"
         },
         {
+          "videoId": "BY6a0x7CY28",
+          "title": "예수 안에 소망 있네 + 이 몸의 소망 무언가 + 예수 열방의 소망 + 새 힘 얻으리 + 내 삶의 이유라 + 밤이나 낮이나  | 이동찬 목사ㅣ꿈의교회 예배실황",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-10-03T01:00:29Z",
+          "duration": "PT27M28S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "ErcjvW9u9Mo",
           "title": "01 주는 나의 참 소망 | 새노래배우기ㅣ어노인팅예배캠프2026",
           "channel": "ANOINTING",
@@ -5562,20 +5562,11 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "1AdIsXbtBUw",
-          "title": "기쁨을 잃은 시대에 부르는 노래 | 이찬수 목사 | 분당우리교회 성탄감사예배 | 2026-12-25",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-12-25T05:42:45Z",
-          "duration": "PT56M23S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "EDgt9rBHwQ4",
-          "title": "내 사랑하는 자녀요 내 기뻐하는 자라 - 황덕영 목사 새중앙교회 : 갓피플TV [공식제휴]",
+          "videoId": "fdcCSuxj3lY",
+          "title": "고난 속에서 기뻐하는 삶 - 김병삼 목사 설교 만나교회 : 갓피플TV [공식제휴]",
           "channel": "갓피플TV",
-          "publishedAt": "2026-12-17T10:15:18Z",
-          "duration": "PT28M23S",
+          "publishedAt": "2026-12-30T00:30:39Z",
+          "duration": "PT38M14S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -5607,6 +5598,15 @@
           "source": "theme"
         },
         {
+          "videoId": "b8aTl_lqhjE",
+          "title": "2026-11-13 (금) | 큐티인 | 고린도전서 9:1-12 | 범사에 참는 이유 | 김성우 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-11-12T21:24:56Z",
+          "duration": "PT48M40S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "vzSwlN-O7C8",
           "title": "김관성 목사 낮은담교회 성탄감사예배  2026. 12. 25 “떨기나무로 내려오신 하나님” 출애굽기 2:23:3:12, 4:10-12",
           "channel": "낮은담교회",
@@ -5621,15 +5621,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-25T06:26:18Z",
           "duration": "PT43M8S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "b8aTl_lqhjE",
-          "title": "2026-11-13 (금) | 큐티인 | 고린도전서 9:1-12 | 범사에 참는 이유 | 김성우 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-11-12T21:24:56Z",
-          "duration": "PT48M40S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -5742,6 +5733,24 @@
           "source": "theme"
         },
         {
+          "videoId": "1AdIsXbtBUw",
+          "title": "기쁨을 잃은 시대에 부르는 노래 | 이찬수 목사 | 분당우리교회 성탄감사예배 | 2026-12-25",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-25T05:42:45Z",
+          "duration": "PT56M23S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "6WLMrQTlWrM",
+          "title": "[사랑의교회] 천사들의 노래가/기뻐하며 경배하세/주는 거룩/빛 되신 주",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-22T06:10:10Z",
+          "duration": "PT16M17S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "EBC191LgTP4",
           "title": "[Full] CTS 하모니코러스 창단 감사 연주회 | CTS스페셜",
           "channel": "CTS기독교TV",
@@ -5774,15 +5783,6 @@
           "channel": "김학중 목사_꿈의교회 미디어교회",
           "publishedAt": "2026-12-01T03:30:15Z",
           "duration": "PT23M27S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "m_u0Hh0_1to",
-          "title": "[CTS추천픽] 🍂추수감사절 | 더브릿지 음악회 찬양모음",
-          "channel": "CTS기독교TV",
-          "publishedAt": "2026-11-22T09:00:36Z",
-          "duration": "PT46M18S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -5904,20 +5904,20 @@
           "source": "theme"
         },
         {
+          "videoId": "aBowZCbk8jE",
+          "title": "2026-11-15 | 추수감사 특별 찬양 | 방찬우, 민동주 | 분당우리교회 추수감사절 특송",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-11-15T07:59:05Z",
+          "duration": "PT7M15S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "JWz0h53gU7c",
           "title": "[사랑의교회] 기뻐하며 경배하세 - 호산나찬양대",
           "channel": "사랑의교회",
           "publishedAt": "2026-12-29T04:50:06Z",
           "duration": "PT3M14S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "6WLMrQTlWrM",
-          "title": "[사랑의교회] 천사들의 노래가/기뻐하며 경배하세/주는 거룩/빛 되신 주",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-22T06:10:10Z",
-          "duration": "PT16M17S",
           "media_type": "worship",
           "source": "theme"
         }
@@ -5930,15 +5930,6 @@
       ],
       "media_default": "worship",
       "videos": [
-        {
-          "videoId": "c5-rzW0tehw",
-          "title": "[주일예배] 시험을 기뻐하라 (약 1:1-8)_베이직교회_권명철 목사_20261004",
-          "channel": "베이직교회",
-          "publishedAt": "2026-10-04T17:25:57Z",
-          "duration": "PT56M10S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
         {
           "videoId": "CeMY2tLn0kw",
           "title": "[주일예배] 시험을 기뻐하라 (약 1:1-8)_베이직교회_조정민 목사_20261004",
@@ -5963,6 +5954,15 @@
           "channel": "분당우리교회",
           "publishedAt": "2026-11-04T12:02:49Z",
           "duration": "PT23M6S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "klHMO1ABLOA",
+          "title": "2026-10-04 (주일) | 큐티인 | 신명기 28:58-68 | 멸하시기를 기뻐하시리니 | 이성은 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-03T20:30:31Z",
+          "duration": "PT32M20S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -5999,15 +5999,6 @@
           "channel": "CGN 생명의 삶",
           "publishedAt": "2026-12-02T15:00:34Z",
           "duration": "PT13M3S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "s43CIEBovm0",
-          "title": "[생명의 삶 큐티] 은혜의 시선과 기쁨의 동행 | 아가 7:1~13 | 여성민 목사 | 261030QT",
-          "channel": "CGN 생명의 삶",
-          "publishedAt": "2026-10-29T15:00:37Z",
-          "duration": "PT9M23S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -6093,6 +6084,15 @@
           "source": "theme"
         },
         {
+          "videoId": "fdcCSuxj3lY",
+          "title": "고난 속에서 기뻐하는 삶 - 김병삼 목사 설교 만나교회 : 갓피플TV [공식제휴]",
+          "channel": "갓피플TV",
+          "publishedAt": "2026-12-30T00:30:39Z",
+          "duration": "PT38M14S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "EDgt9rBHwQ4",
           "title": "내 사랑하는 자녀요 내 기뻐하는 자라 - 황덕영 목사 새중앙교회 : 갓피플TV [공식제휴]",
           "channel": "갓피플TV",
@@ -6102,11 +6102,11 @@
           "source": "theme"
         },
         {
-          "videoId": "klHMO1ABLOA",
-          "title": "2026-10-04 (주일) | 큐티인 | 신명기 28:58-68 | 멸하시기를 기뻐하시리니 | 이성은 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-03T20:30:31Z",
-          "duration": "PT32M20S",
+          "videoId": "c5-rzW0tehw",
+          "title": "[주일예배] 시험을 기뻐하라 (약 1:1-8)_베이직교회_권명철 목사_20261004",
+          "channel": "베이직교회",
+          "publishedAt": "2026-10-04T17:25:57Z",
+          "duration": "PT56M10S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -6300,15 +6300,6 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "MYbG4beYtnc",
-          "title": "꿈의교회 저녁예배 설교 l 뜻대로 안되는 인생, 그래서 감사 l 권준모 목사 사무엘상 설교 _ 2026년 11월 8일",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-11-11T04:37:29Z",
-          "duration": "PT18M33S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "zdxsPEwi9Gw",
           "title": "감사는 저항이다 - 이현우 목사 설교 수영로교회 : 갓피플TV [공식제휴]",
           "channel": "갓피플TV",
@@ -6327,6 +6318,15 @@
           "source": "theme"
         },
         {
+          "videoId": "qlSIW7Bq69E",
+          "title": "감리교신학대학교 안근조 목사(감신대화요채플 113회) - 나로 인한 감사",
+          "channel": "CBS설교",
+          "publishedAt": "2026-12-16T04:47:32Z",
+          "duration": "PT24M26S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "vzSwlN-O7C8",
           "title": "김관성 목사 낮은담교회 성탄감사예배  2026. 12. 25 “떨기나무로 내려오신 하나님” 출애굽기 2:23:3:12, 4:10-12",
           "channel": "낮은담교회",
@@ -6341,15 +6341,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-25T06:26:18Z",
           "duration": "PT43M8S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "b8aTl_lqhjE",
-          "title": "2026-11-13 (금) | 큐티인 | 고린도전서 9:1-12 | 범사에 참는 이유 | 김성우 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-11-12T21:24:56Z",
-          "duration": "PT48M40S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -6471,21 +6462,21 @@
           "source": "theme"
         },
         {
-          "videoId": "qlSIW7Bq69E",
-          "title": "감리교신학대학교 안근조 목사(감신대화요채플 113회) - 나로 인한 감사",
-          "channel": "CBS설교",
-          "publishedAt": "2026-12-16T04:47:32Z",
-          "duration": "PT24M26S",
+          "videoId": "b8aTl_lqhjE",
+          "title": "2026-11-13 (금) | 큐티인 | 고린도전서 9:1-12 | 범사에 참는 이유 | 김성우 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-11-12T21:24:56Z",
+          "duration": "PT48M40S",
           "media_type": "sermon",
           "source": "theme"
         },
         {
-          "videoId": "mDj3QPZu9e4",
-          "title": "2026/11/01(주일) 꿈의교회, 희망의 찬양대_감사 위에 감사",
+          "videoId": "MYbG4beYtnc",
+          "title": "꿈의교회 저녁예배 설교 l 뜻대로 안되는 인생, 그래서 감사 l 권준모 목사 사무엘상 설교 _ 2026년 11월 8일",
           "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-11-03T02:00:21Z",
-          "duration": "PT3M44S",
-          "media_type": "worship",
+          "publishedAt": "2026-11-11T04:37:29Z",
+          "duration": "PT18M33S",
+          "media_type": "sermon",
           "source": "theme"
         },
         {
@@ -6503,6 +6494,15 @@
           "channel": "사랑의교회",
           "publishedAt": "2026-11-27T08:27:48Z",
           "duration": "PT4M",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "LPUbgIDi7zI",
+          "title": "[CCM 𝐏𝐥𝐚y𝐥𝐢𝐬𝐭] 주께 드리는 감사의 고백 CCM🌾 | 은혜에 감사하며 드리는 찬양 모음 🎧ㅣ 팀룩워십, WELOVE, GIFTED, 손경민",
+          "channel": "CBS설교",
+          "publishedAt": "2026-11-11T08:51:23Z",
+          "duration": "PT21M30S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -6651,11 +6651,11 @@
           "source": "theme"
         },
         {
-          "videoId": "LPUbgIDi7zI",
-          "title": "[CCM 𝐏𝐥𝐚y𝐥𝐢𝐬𝐭] 주께 드리는 감사의 고백 CCM🌾 | 은혜에 감사하며 드리는 찬양 모음 🎧ㅣ 팀룩워십, WELOVE, GIFTED, 손경민",
-          "channel": "CBS설교",
-          "publishedAt": "2026-11-11T08:51:23Z",
-          "duration": "PT21M30S",
+          "videoId": "mDj3QPZu9e4",
+          "title": "2026/11/01(주일) 꿈의교회, 희망의 찬양대_감사 위에 감사",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-11-03T02:00:21Z",
+          "duration": "PT3M44S",
           "media_type": "worship",
           "source": "theme"
         }
@@ -6859,15 +6859,6 @@
           "source": "theme"
         },
         {
-          "videoId": "KN9tp2I7Yok",
-          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-04T07:14:04Z",
-          "duration": "PT22M32S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
           "videoId": "Qhg0QbDXw_E",
           "title": "거룩하신 전능의 주 + 나는 주만 높이리 + 예수 열방의 소망 + 하나님이시여 + 나의 백성이  | 김정환 목사ㅣ꿈의교회 예배실황",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -6936,6 +6927,15 @@
           "channel": "김학중 목사_꿈의교회 미디어교회",
           "publishedAt": "2026-10-10T02:12:40Z",
           "duration": "PT24M50S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
+          "videoId": "KN9tp2I7Yok",
+          "title": "[주일 BRANDNEW 찬양] 판교채플/ 26.10.04 / 왕이신 하나님 / 감사함으로 / 놀라우신 은혜 / 내가 소망하는아버지 나라 / 주님 큰 영광 받으소서",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-04T07:14:04Z",
+          "duration": "PT22M32S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -7040,11 +7040,11 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "m3peQpPVu60",
-          "title": "새 일을 행하러 오신 예수 - 이건호 목사 설교 순복음 대구교회 : 갓피플TV [공식제휴]",
-          "channel": "갓피플TV",
-          "publishedAt": "2026-12-03T11:15:04Z",
-          "duration": "PT39M57S",
+          "videoId": "klHMO1ABLOA",
+          "title": "2026-10-04 (주일) | 큐티인 | 신명기 28:58-68 | 멸하시기를 기뻐하시리니 | 이성은 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-10-03T20:30:31Z",
+          "duration": "PT32M20S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7175,20 +7175,20 @@
           "source": "theme"
         },
         {
+          "videoId": "fdcCSuxj3lY",
+          "title": "고난 속에서 기뻐하는 삶 - 김병삼 목사 설교 만나교회 : 갓피플TV [공식제휴]",
+          "channel": "갓피플TV",
+          "publishedAt": "2026-12-30T00:30:39Z",
+          "duration": "PT38M14S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "EDgt9rBHwQ4",
           "title": "내 사랑하는 자녀요 내 기뻐하는 자라 - 황덕영 목사 새중앙교회 : 갓피플TV [공식제휴]",
           "channel": "갓피플TV",
           "publishedAt": "2026-12-17T10:15:18Z",
           "duration": "PT28M23S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "klHMO1ABLOA",
-          "title": "2026-10-04 (주일) | 큐티인 | 신명기 28:58-68 | 멸하시기를 기뻐하시리니 | 이성은 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-10-03T20:30:31Z",
-          "duration": "PT32M20S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7410,42 +7410,6 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "bgrah6Pk4Eo",
-          "title": "참된 형통 (일산충신교회 / 이창조 목사) 행복다이어리",
-          "channel": "CBS설교",
-          "publishedAt": "2026-10-31T09:00:24Z",
-          "duration": "PT5M23S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "LRSJi2tARyA",
-          "title": "아틀란타 벧엘교회 이혜진 목사(TV강단 1회) - 창세기 강해 1 태초에 하나님이 천지를 창조하시니라",
-          "channel": "CBS설교",
-          "publishedAt": "2026-10-30T00:37:36Z",
-          "duration": "PT24M41S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "TStFGUxpz5U",
-          "title": "하나님의 동역자 (일산충신교회 / 이창조 목사) 행복다이어리",
-          "channel": "CBS설교",
-          "publishedAt": "2026-10-03T09:00:36Z",
-          "duration": "PT5M19S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "b-g8Pm77qNA",
-          "title": "문을 통과한 사람 (일산충신교회 / 이창조 목사) 행복다이어리",
-          "channel": "CBS설교",
-          "publishedAt": "2026-11-21T09:00:33Z",
-          "duration": "PT5M30S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
           "videoId": "JNgg_EW3NCg",
           "title": "하나님의 동역자 (일산충신교회 / 이창조 목사) 행복다이어리",
           "channel": "CBS설교",
@@ -7460,33 +7424,6 @@
           "channel": "CBS설교",
           "publishedAt": "2026-11-13T00:10:21Z",
           "duration": "PT5M53S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "aZqYQtJ0lZQ",
-          "title": "천지창조, 홍해, 오병이어… 목사님들은 정말 믿으시나요? | 올포원",
-          "channel": "CBSJOY",
-          "publishedAt": "2026-12-01T10:00:01Z",
-          "duration": "PT1H40M",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "GPOr59JhaQU",
-          "title": "[아침예배] 말씀을 품은 찬양 (대상 25:1-31)_베이직교회_석문섭 목사_20261014",
-          "channel": "베이직교회",
-          "publishedAt": "2026-10-13T22:12:00Z",
-          "duration": "PT43M50S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "zTzH8X6PYlQ",
-          "title": "귀하고 귀한 주의 말씀 | 분당우리교회 1부 찬양대 | 2026-11-01",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-11-04T06:51:27Z",
-          "duration": "PT3M39S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7527,11 +7464,65 @@
           "source": "theme"
         },
         {
-          "videoId": "cCgjrI417II",
-          "title": "구미교회 김대동 목사(크리스천 칼럼 3회) - 하나님이 천지를 창조하시니라",
+          "videoId": "aZqYQtJ0lZQ",
+          "title": "천지창조, 홍해, 오병이어… 목사님들은 정말 믿으시나요? | 올포원",
+          "channel": "CBSJOY",
+          "publishedAt": "2026-12-01T10:00:01Z",
+          "duration": "PT1H40M",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "GPOr59JhaQU",
+          "title": "[아침예배] 말씀을 품은 찬양 (대상 25:1-31)_베이직교회_석문섭 목사_20261014",
+          "channel": "베이직교회",
+          "publishedAt": "2026-10-13T22:12:00Z",
+          "duration": "PT43M50S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "zTzH8X6PYlQ",
+          "title": "귀하고 귀한 주의 말씀 | 분당우리교회 1부 찬양대 | 2026-11-01",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-11-04T06:51:27Z",
+          "duration": "PT3M39S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "bgrah6Pk4Eo",
+          "title": "참된 형통 (일산충신교회 / 이창조 목사) 행복다이어리",
           "channel": "CBS설교",
-          "publishedAt": "2026-08-20T00:10:19Z",
-          "duration": "PT5M59S",
+          "publishedAt": "2026-10-31T09:00:24Z",
+          "duration": "PT5M23S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "LRSJi2tARyA",
+          "title": "아틀란타 벧엘교회 이혜진 목사(TV강단 1회) - 창세기 강해 1 태초에 하나님이 천지를 창조하시니라",
+          "channel": "CBS설교",
+          "publishedAt": "2026-10-30T00:37:36Z",
+          "duration": "PT24M41S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "TStFGUxpz5U",
+          "title": "하나님의 동역자 (일산충신교회 / 이창조 목사) 행복다이어리",
+          "channel": "CBS설교",
+          "publishedAt": "2026-10-03T09:00:36Z",
+          "duration": "PT5M19S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "b-g8Pm77qNA",
+          "title": "문을 통과한 사람 (일산충신교회 / 이창조 목사) 행복다이어리",
+          "channel": "CBS설교",
+          "publishedAt": "2026-11-21T09:00:33Z",
+          "duration": "PT5M30S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7563,6 +7554,15 @@
           "source": "theme"
         },
         {
+          "videoId": "gJy8XXXtL8w",
+          "title": "박관목사의 성서적 전인치유교회 (CBS 비전특강 475회) - 무너진 창조질서를 회복시키시는 하나님",
+          "channel": "CBS설교",
+          "publishedAt": "2026-09-22T06:32:18Z",
+          "duration": "PT42M43S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "s-QT5AKNZeo",
           "title": "사랑의교회 오정현 목사(CBS 사랑의 말씀 1069회) - 하나님 왕국의 비밀병기, 찬양대",
           "channel": "CBS설교",
@@ -7572,11 +7572,11 @@
           "source": "theme"
         },
         {
-          "videoId": "gJy8XXXtL8w",
-          "title": "박관목사의 성서적 전인치유교회 (CBS 비전특강 475회) - 무너진 창조질서를 회복시키시는 하나님",
+          "videoId": "cCgjrI417II",
+          "title": "구미교회 김대동 목사(크리스천 칼럼 3회) - 하나님이 천지를 창조하시니라",
           "channel": "CBS설교",
-          "publishedAt": "2026-09-22T06:32:18Z",
-          "duration": "PT42M43S",
+          "publishedAt": "2026-08-20T00:10:19Z",
+          "duration": "PT5M59S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7734,6 +7734,15 @@
           "source": "theme"
         },
         {
+          "videoId": "qFMV8rsq3L4",
+          "title": "온 하늘과 땅 찬양해 | 분당우리교회 1부 찬양대 | 2026-12-20",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-23T06:35:21Z",
+          "duration": "PT3M9S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "xVO0Ijuhjzo",
           "title": "[사랑의교회] 할렐루야 - 시온찬양대",
           "channel": "사랑의교회",
@@ -7752,20 +7761,11 @@
           "source": "theme"
         },
         {
-          "videoId": "sdlchEcum90",
-          "title": "[사랑의교회] 천사의 합창 - 할렐루야찬양대",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-28T05:51:40Z",
-          "duration": "PT4M4S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "y1Xvg7eHEUQ",
-          "title": "미디에이터교회 최서형 장로(최서형의 생명에 이르는 길 29회) - 진리의 속성 - 항상 승리함 2",
-          "channel": "CBS설교",
-          "publishedAt": "2026-12-25T15:00:06Z",
-          "duration": "PT5M42S",
+          "videoId": "rxZBGCQ5c58",
+          "title": "내 꿈 너머, 하나님의 꿈이 보인다 - 박상모 목사 | 오륜교회 금요기도회 설교 (2026-12-18)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-18T14:30:28Z",
+          "duration": "PT57M30S",
           "media_type": "sermon",
           "source": "fallback"
         }
@@ -7780,11 +7780,20 @@
       "media_default": "worship",
       "videos": [
         {
-          "videoId": "dO-Qba2DJnw",
-          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 민동선 목사 | 2026/12/24",
+          "videoId": "bpySDJWo4DU",
+          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 이광채 목사 | 2026/12/25",
           "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-23T21:31:20Z",
-          "duration": "PT16M17S",
+          "publishedAt": "2026-12-24T21:24:07Z",
+          "duration": "PT10M50S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
+          "videoId": "lTatcO80QaU",
+          "title": "2026-12-30 (수) | 큐티인 | 요한이서 1:1-13 | 우리와 함께 있으리라 | 정인식 장로 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-29T21:19:32Z",
+          "duration": "PT42M15S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7821,15 +7830,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-25T21:10:59Z",
           "duration": "PT33M32S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "_VB0pnDLU2Y",
-          "title": "2026-12-25 (금) | 큐티인 | 요한일서 4:7-13 | 독생자를 보내신 사랑 | 박성근 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-24T21:11:03Z",
-          "duration": "PT34M28S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7897,6 +7897,15 @@
           "source": "theme"
         },
         {
+          "videoId": "vf6_yPrD3D0",
+          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 김도경 목사 | 2026/12/30",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-29T21:08:19Z",
+          "duration": "PT14M28S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "DYF4z_tptP8",
           "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 이동찬 목사 | 2026/12/29",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -7924,11 +7933,11 @@
           "source": "theme"
         },
         {
-          "videoId": "bpySDJWo4DU",
-          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 이광채 목사 | 2026/12/25",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-24T21:24:07Z",
-          "duration": "PT10M50S",
+          "videoId": "_VB0pnDLU2Y",
+          "title": "2026-12-25 (금) | 큐티인 | 요한일서 4:7-13 | 독생자를 보내신 사랑 | 박성근 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-24T21:11:03Z",
+          "duration": "PT34M28S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -7947,15 +7956,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-22T21:17:32Z",
           "duration": "PT41M53S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "2OPRJEv0JjY",
-          "title": "2026-12-22 (화) | 큐티인 | 요한일서 2:28-3:10 | 지금은 하나님의 자녀라 | 김용호 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-21T21:22:12Z",
-          "duration": "PT46M9S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -8104,6 +8104,15 @@
           "source": "theme"
         },
         {
+          "videoId": "qFMV8rsq3L4",
+          "title": "온 하늘과 땅 찬양해 | 분당우리교회 1부 찬양대 | 2026-12-20",
+          "channel": "분당우리교회",
+          "publishedAt": "2026-12-23T06:35:21Z",
+          "duration": "PT3M9S",
+          "media_type": "worship",
+          "source": "theme"
+        },
+        {
           "videoId": "xVO0Ijuhjzo",
           "title": "[사랑의교회] 할렐루야 - 시온찬양대",
           "channel": "사랑의교회",
@@ -8118,15 +8127,6 @@
           "channel": "사랑의교회",
           "publishedAt": "2026-12-29T04:50:06Z",
           "duration": "PT3M14S",
-          "media_type": "worship",
-          "source": "theme"
-        },
-        {
-          "videoId": "sdlchEcum90",
-          "title": "[사랑의교회] 천사의 합창 - 할렐루야찬양대",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-28T05:51:40Z",
-          "duration": "PT4M4S",
           "media_type": "worship",
           "source": "theme"
         },
@@ -8149,6 +8149,15 @@
       "media_default": "sermon",
       "videos": [
         {
+          "videoId": "CfcOd0HTZhE",
+          "title": "2026-12-28 (월) | 큐티인 | 요한일서 5:6-12 | 성령의 증언 | 이창엽 목사 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-27T21:19:01Z",
+          "duration": "PT40M52S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "i4HFTiDjlMA",
           "title": "2026-12-27 (주일) | 큐티인 | 요한일서 5:1-5 | 하나님께로부터 난 자 | 최대규 목사 | 우리들교회 새벽기도회",
           "channel": "우리들교회",
@@ -8163,15 +8172,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-25T21:10:59Z",
           "duration": "PT33M32S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "_VB0pnDLU2Y",
-          "title": "2026-12-25 (금) | 큐티인 | 요한일서 4:7-13 | 독생자를 보내신 사랑 | 박성근 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-24T21:11:03Z",
-          "duration": "PT34M28S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -8221,6 +8221,15 @@
           "source": "theme"
         },
         {
+          "videoId": "vf6_yPrD3D0",
+          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 김도경 목사 | 2026/12/30",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-29T21:08:19Z",
+          "duration": "PT14M28S",
+          "media_type": "sermon",
+          "source": "theme"
+        },
+        {
           "videoId": "DYF4z_tptP8",
           "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 이동찬 목사 | 2026/12/29",
           "channel": "김학중 목사_꿈의교회 미디어교회",
@@ -8257,11 +8266,11 @@
           "source": "theme"
         },
         {
-          "videoId": "dO-Qba2DJnw",
-          "title": "[매일성경]으로 하루를 시작하며 듣는 '아침의 말씀' _ 민동선 목사 | 2026/12/24",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-23T21:31:20Z",
-          "duration": "PT16M17S",
+          "videoId": "lTatcO80QaU",
+          "title": "2026-12-30 (수) | 큐티인 | 요한이서 1:1-13 | 우리와 함께 있으리라 | 정인식 장로 | 우리들교회 새벽기도회",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-29T21:19:32Z",
+          "duration": "PT42M15S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -8275,11 +8284,11 @@
           "source": "theme"
         },
         {
-          "videoId": "CfcOd0HTZhE",
-          "title": "2026-12-28 (월) | 큐티인 | 요한일서 5:6-12 | 성령의 증언 | 이창엽 목사 | 우리들교회 새벽기도회",
+          "videoId": "x3ajftua3f0",
+          "title": "2026-12-23 (수) | 큐티인 | 요한일서 3:11-24 | 행함과 진실함으로 | 정명선 권사 | 우리들교회 새벽기도회",
           "channel": "우리들교회",
-          "publishedAt": "2026-12-27T21:19:01Z",
-          "duration": "PT40M52S",
+          "publishedAt": "2026-12-22T21:17:32Z",
+          "duration": "PT41M53S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -8298,15 +8307,6 @@
           "channel": "우리들교회",
           "publishedAt": "2026-12-20T21:12:06Z",
           "duration": "PT36M38S",
-          "media_type": "sermon",
-          "source": "theme"
-        },
-        {
-          "videoId": "JJQKhoLTIiM",
-          "title": "2026-12-20 (주일) | 큐티인 | 요한일서 2:12-17 | 영원히 거하느니라 | 최도원 목사 | 우리들교회 새벽기도회",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-19T20:30:36Z",
-          "duration": "PT27M10S",
           "media_type": "sermon",
           "source": "theme"
         },
@@ -8338,11 +8338,29 @@
           "source": "theme"
         },
         {
-          "videoId": "yduFge59tDk",
-          "title": "성탄 찬양 전체 실황 | 천사 찬송하기를 + 참 반가운 성도여 + 저 들 밖에 한밤중에 | 꿈의교회 성탄예배",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-25T08:42:34Z",
-          "duration": "PT14M12S",
+          "videoId": "eoDaSIQcJCs",
+          "title": "[사랑의교회] 기름 부으심 - 소프라노 최유리 (피아노: 손유리 집사)",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-28T05:50:23Z",
+          "duration": "PT3M26S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "B5CWQ1Sepe4",
+          "title": "[주일찬양] 휘문채플 / 26.12.27 / 주 이름 찬양 / 여정 / 지금까지 지내온 것",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-27T06:51:51Z",
+          "duration": "PT14M42S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "BhzA9fJzXlY",
+          "title": "저기 저 별이 + 영광 가장 높은 곳에 + 말씀이 육신 되어 + 빛 되신 주 | 오륜교회 성탄3부예배 찬양 블레싱워십(2026-12-25)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-25T07:45:00Z",
+          "duration": "PT13M40S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8356,83 +8374,65 @@
           "source": "fallback"
         },
         {
-          "videoId": "9j0xqLgc6r8",
-          "title": "[주일찬양] 휘문채플 / 26.12.20 / 천사 찬송하기를 / 천사들의 노래가 / 나의 눈물을 주의 병에 / 예수는 나의 힘이요",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-20T06:32:40Z",
-          "duration": "PT14M56S",
+          "videoId": "bw3Q7jMPlOg",
+          "title": "[크리스마스 찬양] 동방에서 박사들 (116장) | 찬양사역자 지선",
+          "channel": "극동방송",
+          "publishedAt": "2026-12-23T07:25:02Z",
+          "duration": "PT3M59S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "w3Czl4l3_t4",
-          "title": "28년 차 찬양사역자가 오디션 첫 도전에 우승하기까지 | 장근희 찬양사역자 | THE NEW 하늘빛향기 60편",
+          "videoId": "ngY0PB9DTbg",
+          "title": "🎄성탄특집🎄이번 크리스마스는 옹기장이의 찬양과 함께❤️ | 옹기장이선교단 | THE NEW 하늘빛향기 61편",
           "channel": "CGN",
-          "publishedAt": "2026-12-15T00:00:26Z",
-          "duration": "PT41M30S",
+          "publishedAt": "2026-12-22T00:00:20Z",
+          "duration": "PT39M",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "UAilTrqItDQ",
-          "title": "주 하나님 독생자 예수 + 주님의 마음 있는 곳 + 주께 가오니 | 오륜교회 주일 6부예배 찬양 하이프레이즈 (2026-12-13)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-12-13T09:00:17Z",
-          "duration": "PT15M17S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "M6Lz-XRD8vU",
-          "title": "부르신 곳에서 + 마음속에 근심 있는 사람 + 주의 약속하신 말씀 위에서 + 모든 상황 속에서 + 주 여호와는 광대하시도다 | 이동찬 목사ㅣ꿈의교회 예배실황",
+          "videoId": "HvxMk_cMJnQ",
+          "title": "2026/12/13(주일) 꿈의교회, 기드온 콰이어_찬양해 소리쳐",
           "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-12T02:23:16Z",
-          "duration": "PT26M9S",
+          "publishedAt": "2026-12-15T02:00:01Z",
+          "duration": "PT3M44S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "kNSORxNYxgI",
-          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 내 영혼의 찬양 | 공개방송 2부",
+          "videoId": "F640ys3tPAQ",
+          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 내 영혼의 찬양 | 공개방송 3부",
           "channel": "CTS기독교TV",
-          "publishedAt": "2026-12-08T08:54:44Z",
-          "duration": "PT16M52S",
+          "publishedAt": "2026-12-09T08:16:04Z",
+          "duration": "PT17M30S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "np-8qHt6fBI",
-          "title": "[사랑의교회] 나의 영원하신 기업/모든 상황 속에서/날 자녀라 하시네",
+          "videoId": "Wrqech5Ap_A",
+          "title": "[사랑의교회] 생명의 양식 - 소프라노 신혜을 (첼로: 김트인 성도, 피아노: 손유리 집사)",
           "channel": "사랑의교회",
-          "publishedAt": "2026-12-01T04:40:56Z",
-          "duration": "PT10M35S",
+          "publishedAt": "2026-12-07T05:28:46Z",
+          "duration": "PT3M8S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "a3_mEQFX9yQ",
-          "title": "[사랑의교회] 하나님의 은혜 - 메조 소프라노 방신제 (피아노: 최혜진 집사",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-11-30T05:10:03Z",
-          "duration": "PT3M25S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "1UzdAcPhETw",
-          "title": "선한 목자 되신 우리 주 + 아 하나님의 은혜로 + 약할 때 강함되시네 + 그럼에도 불구하고 | 오륜교회 다니엘센터 주일 3부예배 찬양 블레싱워십 (2026-11-29)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-11-29T08:57:41Z",
-          "duration": "PT15M20S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "vRUjhvUhFYM",
-          "title": "2026-11-22 | 성찬식 특별 찬양 | 배은빈, 이지윤 | 분당우리교회 성찬식 특송",
+          "videoId": "dKc_IIF9qzA",
+          "title": "2026-11-29 | 옳은 길 따르라 + Praise | 2청 2팀 | 젊은 세대 예배 특별 찬양",
           "channel": "분당우리교회",
-          "publishedAt": "2026-11-25T08:45:48Z",
-          "duration": "PT4M40S",
+          "publishedAt": "2026-12-02T07:07:35Z",
+          "duration": "PT5M42S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "Zs6cqAJdqS8",
+          "title": "[주일찬양] 휘문채플 / 26.11.29 / 복음들고 산을 / 은혜 / 지금까지 에벤에셀",
+          "channel": "우리들교회",
+          "publishedAt": "2026-11-29T06:43:48Z",
+          "duration": "PT14M26S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8455,20 +8455,38 @@
           "source": "fallback"
         },
         {
-          "videoId": "_XT5ySz4ako",
-          "title": "옹기장이 40주년 카운트다운 콘서트 | 여의도침례교회 2026. 5. 16",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-11-22T11:00:08Z",
-          "duration": "PT2H35M35S",
+          "videoId": "f_EJ5HRvViw",
+          "title": "[TOP 7 장근희] 찬양은 나의 힘 💗 찬양할 때 가장 아름다운 찬영 사역자 | 힐링보이스",
+          "channel": "CGN",
+          "publishedAt": "2026-11-19T09:00:06Z",
+          "duration": "PT32M8S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "YIHjGftoOME",
-          "title": "[주일찬양] 휘문채플 / 26.11.22 / 우리가 주를 더욱 사랑하고 / 오직 예수 / 예수 닮기를 / 온전케 되리",
-          "channel": "우리들교회",
-          "publishedAt": "2026-11-22T06:42:15Z",
-          "duration": "PT21M6S",
+          "videoId": "YJlMNqgHr04",
+          "title": "나는 주만 높이리 + 아릅답고 놀라운 주 예수 + 임재 | 오륜교회 주일 5부예배 찬양 램넌트워십 (2026-11-01)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-11-01T08:49:27Z",
+          "duration": "PT14M20S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "GmaEk4QOywE",
+          "title": "첫 곡부터 심장이 쿵쾅!! 💗 우리의 심장을 다시 뛰게할 앙코르 플레이리스트",
+          "channel": "옹기장이선교단 Official",
+          "publishedAt": "2026-10-19T18:41:38Z",
+          "duration": "PT2H7M59S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "sSlgHNhyEn8",
+          "title": "2026_1008ㅣ어노인팅목요예배ㅣ인도_ 강슬기",
+          "channel": "ANOINTING",
+          "publishedAt": "2026-10-14T09:00:05Z",
+          "duration": "PT1H50M3S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8478,24 +8496,6 @@
           "channel": "ANOINTING",
           "publishedAt": "2026-10-12T09:00:23Z",
           "duration": "PT9M14S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "SdYBvsleOaE",
-          "title": "예수는 왕 예수는 주 | 옹기장이 40주년 카운트다운콘서트 2026",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-10-11T12:00:16Z",
-          "duration": "PT4M48S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "ryR9BkCwNGY",
-          "title": "날 찾으신 주의 은혜 | ANOINTING CLIP",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-10-09T09:00:25Z",
-          "duration": "PT6M4S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8718,20 +8718,38 @@
           "source": "theme"
         },
         {
-          "videoId": "jtD59bAY9K8",
-          "title": "[주일찬양] 판교채플 / 26.12.27 / 내 주 하나님 넓고 큰 은혜를 / 은혜가 풍성한 하나님은 / 주의 은혜라 + 지금까지 지내온 것",
-          "channel": "우리들교회",
-          "publishedAt": "2026-12-27T06:51:51Z",
-          "duration": "PT14M41S",
+          "videoId": "r0l7hTk1OXQ",
+          "title": "[사랑의교회] 만 입이 내게 있으면/놀라우신 은혜/죄에서 자유를 얻게 함은/비 준비하시니/나는 찬양하리라",
+          "channel": "사랑의교회",
+          "publishedAt": "2026-12-29T04:53:02Z",
+          "duration": "PT20M43S",
           "media_type": "worship",
           "source": "fallback"
         },
         {
-          "videoId": "ONPXija9_2U",
-          "title": "그 얘기 들어봤니 + 예수님은 나의 왕 + 럽럽 LOVE LOVE + 천사들의 노래가 + 저 들 밖에 한밤중에 + 그 크신 하나님의 사랑 | 꿈의교회 성탄전야제",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-24T06:28:09Z",
-          "duration": "PT17M56S",
+          "videoId": "zvGZ09sCE0k",
+          "title": "주 예수보다 더 귀한 것은 없네 + 예수보다 더 좋은 친구 없네 + 약할 때 강함되시네 | 오륜교회 주일 2부예배 찬양 헤세드 (2026-12-27)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-27T08:57:58Z",
+          "duration": "PT15M49S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "FUQ3gPOAW0A",
+          "title": "저 들 밖에 한밤중에 + 복의 근원 강림하사 + 기쁘다 구주 오셨네 + 예수로 나의 구주 삼고 | 오륜교회 금요기도회 찬양 브릿지워십 (2026-12-25)",
+          "channel": "오륜교회 oryunchurch",
+          "publishedAt": "2026-12-25T14:30:00Z",
+          "duration": "PT28M46S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "uFs_KP51FI0",
+          "title": "영원히 메들리 - 옹기장이 | W FESTIVAL CHOIR 2026 LIVE",
+          "channel": "옹기장이선교단 Official",
+          "publishedAt": "2026-12-25T09:29:53Z",
+          "duration": "PT5M20S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8754,29 +8772,47 @@
           "source": "fallback"
         },
         {
-          "videoId": "Oyq6YT0Bnvg",
-          "title": "[사랑의교회] 그 맑고 환한 밤중에 - 소프라노 인성희, 테너 권오혁 (피아노: 손유리 집사)",
-          "channel": "사랑의교회",
-          "publishedAt": "2026-12-21T05:24:52Z",
-          "duration": "PT3M12S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "Z0cxVKQrcvA",
-          "title": "예수 우리들의 밝은 빛 + 내 마음의 한 자리 | 김도경 목사 & NEHEMIAH WORSHIPㅣ꿈의교회 예배실황",
-          "channel": "김학중 목사_꿈의교회 미디어교회",
-          "publishedAt": "2026-12-19T05:06:43Z",
-          "duration": "PT8M27S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "w3Czl4l3_t4",
-          "title": "28년 차 찬양사역자가 오디션 첫 도전에 우승하기까지 | 장근희 찬양사역자 | THE NEW 하늘빛향기 60편",
+          "videoId": "ngY0PB9DTbg",
+          "title": "🎄성탄특집🎄이번 크리스마스는 옹기장이의 찬양과 함께❤️ | 옹기장이선교단 | THE NEW 하늘빛향기 61편",
           "channel": "CGN",
-          "publishedAt": "2026-12-15T00:00:26Z",
-          "duration": "PT41M30S",
+          "publishedAt": "2026-12-22T00:00:20Z",
+          "duration": "PT39M",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "esut_u7yX2s",
+          "title": "[주일 BRANDNEW 찬양] 휘문채플 / 26.12.20 / 우리가 주를 더욱 사랑하고 / 천사들의 노래가 / 나의 눈물을 주의 병에 / 순전한 예배",
+          "channel": "우리들교회",
+          "publishedAt": "2026-12-20T07:13:19Z",
+          "duration": "PT22M14S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "HvxMk_cMJnQ",
+          "title": "2026/12/13(주일) 꿈의교회, 기드온 콰이어_찬양해 소리쳐",
+          "channel": "김학중 목사_꿈의교회 미디어교회",
+          "publishedAt": "2026-12-15T02:00:01Z",
+          "duration": "PT3M44S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "rg3Mk-4bACM",
+          "title": "[CTS추천픽] 🎄 성탄특집 캐럴 Zip. 🎶 - 해피 크리스마스 | 예수님의 탄생을 찬양",
+          "channel": "CTS기독교TV",
+          "publishedAt": "2026-12-11T09:28:44Z",
+          "duration": "PT16M5S",
+          "media_type": "worship",
+          "source": "fallback"
+        },
+        {
+          "videoId": "4_JU71T1VbQ",
+          "title": "2026_1203ㅣ어노인팅목요예배ㅣ인도_ 소병찬",
+          "channel": "ANOINTING",
+          "publishedAt": "2026-12-09T09:00:04Z",
+          "duration": "PT1H58M51S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8799,29 +8835,11 @@
           "source": "fallback"
         },
         {
-          "videoId": "KPI_ShN3KiY",
-          "title": "분당우리교회 주일 찬양 | 2026-11-29",
-          "channel": "분당우리교회",
-          "publishedAt": "2026-12-02T07:07:33Z",
-          "duration": "PT17M48S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "1UzdAcPhETw",
-          "title": "선한 목자 되신 우리 주 + 아 하나님의 은혜로 + 약할 때 강함되시네 + 그럼에도 불구하고 | 오륜교회 다니엘센터 주일 3부예배 찬양 블레싱워십 (2026-11-29)",
-          "channel": "오륜교회 oryunchurch",
-          "publishedAt": "2026-11-29T08:57:41Z",
-          "duration": "PT15M20S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "Zs6cqAJdqS8",
-          "title": "[주일찬양] 휘문채플 / 26.11.29 / 복음들고 산을 / 은혜 / 지금까지 에벤에셀",
+          "videoId": "yrjPiIVuQ9c",
+          "title": "[주일 BRANDNEW 찬양] 휘문채플 / 26.11.29 / 지금까지 지내온 것 / 내 주 하나님 넓고 큰 은혜는 / 놀라우신 은혜 / 은혜 아래 있네",
           "channel": "우리들교회",
-          "publishedAt": "2026-11-29T06:43:48Z",
-          "duration": "PT14M26S",
+          "publishedAt": "2026-11-29T07:58:51Z",
+          "duration": "PT21M41S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8835,20 +8853,11 @@
           "source": "fallback"
         },
         {
-          "videoId": "0e9KPBmAUQ4",
-          "title": "나는 하나님께 속한 자, 함께 지어져 가네 | ANOINTING CLIP",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-11-09T09:00:25Z",
-          "duration": "PT8M2S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "v1909hMdV7g",
-          "title": "내 마음을 가득 채운 | 옹기장이 40주년 카운트다운콘서트 2026",
-          "channel": "옹기장이선교단 Official",
-          "publishedAt": "2026-10-14T05:29:49Z",
-          "duration": "PT5M9S",
+          "videoId": "f_EJ5HRvViw",
+          "title": "[TOP 7 장근희] 찬양은 나의 힘 💗 찬양할 때 가장 아름다운 찬영 사역자 | 힐링보이스",
+          "channel": "CGN",
+          "publishedAt": "2026-11-19T09:00:06Z",
+          "duration": "PT32M8S",
           "media_type": "worship",
           "source": "fallback"
         },
@@ -8858,15 +8867,6 @@
           "channel": "옹기장이선교단 Official",
           "publishedAt": "2026-10-11T12:00:16Z",
           "duration": "PT4M48S",
-          "media_type": "worship",
-          "source": "fallback"
-        },
-        {
-          "videoId": "3q0M5WaUH1A",
-          "title": "은밀한 곳 조용한 곳에ㅣANOINTING CLIP",
-          "channel": "ANOINTING",
-          "publishedAt": "2026-10-02T09:00:29Z",
-          "duration": "PT4M28S",
           "media_type": "worship",
           "source": "fallback"
         },
