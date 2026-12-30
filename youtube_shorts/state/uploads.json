@@ -1602,9 +1602,11 @@
     "date_kst": "2026-12-31",
     "slot": "am",
     "release_key": "2026-12-31",
-    "status": "uploading",
+    "status": "uploaded",
     "operation_id": "e2032bac5f6c4e428833a68179b128a0",
     "channel_id": "UCLQczQnzBHzB8jOO0sMeP2w",
+    "video_id": "-dq6u6IAKFI",
+    "privacy": "private",
     "publish_at": "2026-12-31T07:47:03.722456+09:00"
   }
 }
